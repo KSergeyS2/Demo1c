@@ -69,7 +69,7 @@ DBS - это сервис управления базами данных (СУБ
 <!-- Форма "Настройка внешнего источника данных" -->
 
 <figure>
-  <img src=".attachments\image-1.png">
+  <img src="attachments\image-1.png">
   <figcaption>Форма "Настройка внешнего источника данных"</figcaption>
 </figure>
 
