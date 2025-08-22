@@ -1,0 +1,3931 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dineug/erd-editor/main/json-schema/schema.json",
+  "version": "3.0.0",
+  "settings": {
+    "width": 3200,
+    "height": 3200,
+    "scrollTop": -486.0048,
+    "scrollLeft": -1095.3498,
+    "zoomLevel": 0.73,
+    "show": 431,
+    "database": 16,
+    "databaseName": "ibus",
+    "canvasType": "ERD",
+    "language": 1,
+    "tableNameCase": 4,
+    "columnNameCase": 2,
+    "bracketType": 1,
+    "relationshipDataTypeSync": true,
+    "relationshipOptimization": false,
+    "columnOrder": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64
+    ],
+    "maxWidthComment": -1,
+    "ignoreSaveSettings": 0
+  },
+  "doc": {
+    "tableIds": [
+      "4d776a3e-0f89-44ee-89c7-24ed482f6d33",
+      "eecd97f6-3ca5-463c-ba75-b08b386f3d86",
+      "c41d6309-7fd4-41e4-a51b-4d9e5160ec78",
+      "ef4c8daf-e39e-4300-8fe4-3da8cbfc5920",
+      "b174d75a-f37f-4eb6-801b-b30db90f2089",
+      "95692296-4add-431f-864d-7f9329fc5545",
+      "59920f02-6ddf-4350-8298-0a83f032cdaf",
+      "1f765ac2-31f6-47d1-9638-dfc596a16b00",
+      "2305d8d5-d33a-41fb-93f2-0490c91f086a",
+      "f10daee4-2a0f-4817-b4f9-0e76c90d2ba6",
+      "b9337cc9-8a22-4b28-a381-21d4d4599769",
+      "731176bc-82a0-42f3-899d-66f41ca18f95",
+      "01ed85f8-edc2-4aa8-862f-2f3005e6373a",
+      "cf845ad0-4b1e-4541-8088-9ec1ffda86a7",
+      "37fbd58c-87fe-4e87-bb76-ca1f7c4f71da",
+      "752f173f-9f1a-4d01-bb9f-f6c01d671ade",
+      "9e3131c7-a512-4c4d-812a-bf6ba4389e81",
+      "b4378f87-138b-4db6-b933-4b57dd221262",
+      "0fb075eb-b122-4d79-876d-9a9f4192b917",
+      "6944cd56-0f15-4e44-9359-fceef1eb73d9",
+      "264e4bbb-2ad0-4bdf-8206-374df85ec73e",
+      "46b1080f-fa84-4212-90ae-44cce43fdd9f",
+      "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3"
+    ],
+    "relationshipIds": [
+      "6ff3388c-2d5a-4263-97ba-14cc118b6d7a",
+      "02bb673b-2c60-4e86-9b30-d3ebb22eae45",
+      "a05e2614-1a7d-48e5-853b-acfbf21a776a",
+      "2a2373bc-70e1-48f6-b673-2b33cb3331b0",
+      "4845a114-f7da-4871-98cd-c091c90f4224",
+      "31df363f-8041-4b27-b8a9-99f60751ce0a",
+      "be2ca3e8-d567-4dc9-a4c9-15fdb85babd9",
+      "e9cf0dc9-4c3b-43ca-a1a0-4ab85d08799c",
+      "92008277-32dd-4c8e-9e2d-a1c3937bb665",
+      "73bb5ecb-91ed-4638-80cc-792c21216ac6",
+      "081804a9-442c-4c3d-b344-df6c6e254413",
+      "69ee0e53-36e3-4a99-90f2-c9895c4426b6",
+      "82c92282-ca3b-4f1f-b118-90711ea088e8",
+      "17374019-9611-4e56-8964-df1b7ed9801f",
+      "e976cd7a-fbb6-427e-a7dd-a2a1ddeaeba9",
+      "32bfcb04-787c-41f9-a5f6-2e7b0fd3cea5",
+      "1ebdb333-4e58-4ab8-987a-15466c9dc93b",
+      "886b3892-619d-4ef7-8c54-371e6ced25ff",
+      "881e8416-c958-4ad1-903d-a0d5c2da89dd",
+      "1158aa4c-89ee-40b8-83a2-9e4309f650fe",
+      "c0ab6168-f611-4c2a-af6c-ad28db006e83",
+      "b36c32d3-a86e-471d-a865-242456f8460a",
+      "51b3f857-64fb-4c7c-8046-ce037a3530e9",
+      "34f69c23-2874-4bc5-9808-d75810c95f5c",
+      "dd96d74a-49ae-4ba4-8070-269ae8529e3e",
+      "16951daa-cd89-493a-86e6-a8f072c44219",
+      "60e448ed-59a8-4b43-8250-2da23405144d",
+      "bbd0f645-f2f9-4833-8222-14cd7011fc7d",
+      "3abec2a0-9aec-4348-b80f-c510fcd15486",
+      "ec717e39-5f15-4293-81b8-51f61f06e492",
+      "86866d9f-a41d-4779-9067-8bea1c28997e",
+      "d4b3f324-5d41-43bb-8157-f4bfb102429d",
+      "3e5f896d-830a-46cd-bc86-e91caffaa00d",
+      "757ce348-eceb-4104-bf91-f9df00402984",
+      "f86ac47d-d204-486c-8b3d-fbfd1606efc8",
+      "ace086e9-35f3-49e7-b0f0-194bb0d6c7b6"
+    ],
+    "indexIds": [],
+    "memoIds": []
+  },
+  "collections": {
+    "tableEntities": {
+      "4d776a3e-0f89-44ee-89c7-24ed482f6d33": {
+        "id": "4d776a3e-0f89-44ee-89c7-24ed482f6d33",
+        "name": "subscriptions",
+        "comment": "",
+        "columnIds": [
+          "d5d0edee-919c-4674-a9a9-964b455019d6",
+          "dc7e93a4-605b-4819-a572-64f617252ad7",
+          "6b72d151-a91b-41bc-a44d-4e33c9fa6455",
+          "a8832044-27c6-45b2-8d90-4e1e9aa14503",
+          "b66dab4c-1e63-4a98-8793-72deda839d98",
+          "2f3d2b0b-3764-47c6-b70b-5c2c91269385",
+          "eb0f9628-5548-4559-9cb3-3b16aa31bd65"
+        ],
+        "seqColumnIds": [
+          "d5d0edee-919c-4674-a9a9-964b455019d6",
+          "dc7e93a4-605b-4819-a572-64f617252ad7",
+          "6b72d151-a91b-41bc-a44d-4e33c9fa6455",
+          "a8832044-27c6-45b2-8d90-4e1e9aa14503",
+          "b66dab4c-1e63-4a98-8793-72deda839d98",
+          "2f3d2b0b-3764-47c6-b70b-5c2c91269385",
+          "eb0f9628-5548-4559-9cb3-3b16aa31bd65"
+        ],
+        "ui": {
+          "x": 412.4439,
+          "y": 243.5105,
+          "zIndex": 18,
+          "widthName": 72,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784328,
+          "createAt": 1727421784328
+        }
+      },
+      "eecd97f6-3ca5-463c-ba75-b08b386f3d86": {
+        "id": "eecd97f6-3ca5-463c-ba75-b08b386f3d86",
+        "name": "clients",
+        "comment": "",
+        "columnIds": [
+          "90144e0a-4b47-4d24-9120-3c8cf4d0d20a",
+          "ee5a7452-961c-4c1f-8a55-96b7345e6bc0"
+        ],
+        "seqColumnIds": [
+          "90144e0a-4b47-4d24-9120-3c8cf4d0d20a",
+          "ee5a7452-961c-4c1f-8a55-96b7345e6bc0"
+        ],
+        "ui": {
+          "x": 787.3334,
+          "y": 47.0003,
+          "zIndex": 11,
+          "widthName": 60,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "c41d6309-7fd4-41e4-a51b-4d9e5160ec78": {
+        "id": "c41d6309-7fd4-41e4-a51b-4d9e5160ec78",
+        "name": "servers",
+        "comment": "",
+        "columnIds": [
+          "69c0c9b6-6e6a-459c-b194-ad04fd00e341",
+          "acd6ab23-c2a0-4d12-8503-3707e7e204db",
+          "3ac4de7b-f786-4536-99ae-c277af4f9978",
+          "9535151d-cd7c-42cf-9d02-ba76d6fee5f5",
+          "f6f9fc64-dd32-44d1-a303-decad90eab38",
+          "c3771dfb-6cb4-429f-9e42-3125c54b453a",
+          "ae7fea62-50a5-4cbe-a527-a7d2156c17cf"
+        ],
+        "seqColumnIds": [
+          "69c0c9b6-6e6a-459c-b194-ad04fd00e341",
+          "acd6ab23-c2a0-4d12-8503-3707e7e204db",
+          "3ac4de7b-f786-4536-99ae-c277af4f9978",
+          "9535151d-cd7c-42cf-9d02-ba76d6fee5f5",
+          "f6f9fc64-dd32-44d1-a303-decad90eab38",
+          "c3771dfb-6cb4-429f-9e42-3125c54b453a",
+          "ae7fea62-50a5-4cbe-a527-a7d2156c17cf"
+        ],
+        "ui": {
+          "x": 1472.0883,
+          "y": 891.7355,
+          "zIndex": 23,
+          "widthName": 60,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "ef4c8daf-e39e-4300-8fe4-3da8cbfc5920": {
+        "id": "ef4c8daf-e39e-4300-8fe4-3da8cbfc5920",
+        "name": "serverTypes",
+        "comment": "",
+        "columnIds": [
+          "a5cb8f12-0c7c-4280-b063-a6546678a5e9",
+          "5e01d451-aa1d-4172-b11e-2a48fbed56b7",
+          "dd60f27f-9115-4eca-b3cf-37f1187aac58"
+        ],
+        "seqColumnIds": [
+          "a5cb8f12-0c7c-4280-b063-a6546678a5e9",
+          "5e01d451-aa1d-4172-b11e-2a48fbed56b7",
+          "dd60f27f-9115-4eca-b3cf-37f1187aac58"
+        ],
+        "ui": {
+          "x": 2173.5988,
+          "y": 924.2007,
+          "zIndex": 2,
+          "widthName": 64,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "b174d75a-f37f-4eb6-801b-b30db90f2089": {
+        "id": "b174d75a-f37f-4eb6-801b-b30db90f2089",
+        "name": "infobases",
+        "comment": "",
+        "columnIds": [
+          "2f08ae55-3281-489f-90e5-a68110a2ea89",
+          "0a78d060-725d-4334-aa82-200d9064921b",
+          "10515846-5945-4b65-b8ff-a616be8079ee",
+          "e9d95bd5-2639-47b5-84fc-ff1380c0d3f6",
+          "7c2d609a-993e-4da4-add4-6dd9e3fd67f4",
+          "84394934-b480-4871-b637-57e8bd69b06c",
+          "8eeaa1fb-ef20-4f21-b2f3-959c19fa6069",
+          "b7319e31-02c2-4a38-9a16-c6cf41072c6e"
+        ],
+        "seqColumnIds": [
+          "2f08ae55-3281-489f-90e5-a68110a2ea89",
+          "0a78d060-725d-4334-aa82-200d9064921b",
+          "10515846-5945-4b65-b8ff-a616be8079ee",
+          "e9d95bd5-2639-47b5-84fc-ff1380c0d3f6",
+          "7c2d609a-993e-4da4-add4-6dd9e3fd67f4",
+          "84394934-b480-4871-b637-57e8bd69b06c",
+          "8eeaa1fb-ef20-4f21-b2f3-959c19fa6069",
+          "b7319e31-02c2-4a38-9a16-c6cf41072c6e"
+        ],
+        "ui": {
+          "x": 1448.401,
+          "y": 349.3333,
+          "zIndex": 13,
+          "widthName": 60,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "95692296-4add-431f-864d-7f9329fc5545": {
+        "id": "95692296-4add-431f-864d-7f9329fc5545",
+        "name": "configurations",
+        "comment": "",
+        "columnIds": [
+          "231fd7b3-ad83-4ba7-929f-dbe26ae78a0a",
+          "f08e8e29-a746-45f7-b7e0-79a27d9d72be",
+          "06f9272e-0b97-4bc5-89e2-60d5f5c51b2e",
+          "3f62fad2-6e19-45aa-8da9-309d28eada06",
+          "42246fb5-335b-4831-907c-c5e8b7985afd"
+        ],
+        "seqColumnIds": [
+          "231fd7b3-ad83-4ba7-929f-dbe26ae78a0a",
+          "f08e8e29-a746-45f7-b7e0-79a27d9d72be",
+          "06f9272e-0b97-4bc5-89e2-60d5f5c51b2e",
+          "3f62fad2-6e19-45aa-8da9-309d28eada06",
+          "42246fb5-335b-4831-907c-c5e8b7985afd"
+        ],
+        "ui": {
+          "x": 2220,
+          "y": 0,
+          "zIndex": 5,
+          "widthName": 78,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "59920f02-6ddf-4350-8298-0a83f032cdaf": {
+        "id": "59920f02-6ddf-4350-8298-0a83f032cdaf",
+        "name": "configurationVersions",
+        "comment": "",
+        "columnIds": [
+          "9e692daa-0316-407e-a570-f0ecae850479",
+          "bbf4530a-c675-4c2e-96c7-72a90f635831",
+          "4e8d550e-d592-4a68-896d-aefed59d8204",
+          "528427a2-a902-44d8-a39e-9d3cd581636e",
+          "a3225d92-6e6e-4aa6-aec8-88f83bab44f3",
+          "b71bf94d-abb6-4018-9bd2-d7d29c39a3c5",
+          "d584b328-5d7a-4fed-8d2d-e2d823487e94",
+          "9b4c0c41-ee83-4fd4-b060-8478cbdac98b"
+        ],
+        "seqColumnIds": [
+          "9e692daa-0316-407e-a570-f0ecae850479",
+          "bbf4530a-c675-4c2e-96c7-72a90f635831",
+          "4e8d550e-d592-4a68-896d-aefed59d8204",
+          "528427a2-a902-44d8-a39e-9d3cd581636e",
+          "a3225d92-6e6e-4aa6-aec8-88f83bab44f3",
+          "b71bf94d-abb6-4018-9bd2-d7d29c39a3c5",
+          "d584b328-5d7a-4fed-8d2d-e2d823487e94",
+          "9b4c0c41-ee83-4fd4-b060-8478cbdac98b"
+        ],
+        "ui": {
+          "x": 2306.1479,
+          "y": 625.2007,
+          "zIndex": 22,
+          "widthName": 117,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "1f765ac2-31f6-47d1-9638-dfc596a16b00": {
+        "id": "1f765ac2-31f6-47d1-9638-dfc596a16b00",
+        "name": "settings",
+        "comment": "",
+        "columnIds": [
+          "fab53164-69ae-4730-80fa-5205435e72e0",
+          "371292f1-774b-4265-9a96-84fd6c9d70a4",
+          "dec8f9f9-945e-4dfc-a3ec-4cb29342eb01",
+          "40c78d2b-94ab-4d74-84d3-c788a3dcd93b"
+        ],
+        "seqColumnIds": [
+          "fab53164-69ae-4730-80fa-5205435e72e0",
+          "371292f1-774b-4265-9a96-84fd6c9d70a4",
+          "dec8f9f9-945e-4dfc-a3ec-4cb29342eb01",
+          "40c78d2b-94ab-4d74-84d3-c788a3dcd93b"
+        ],
+        "ui": {
+          "x": 2224.6452,
+          "y": 1103.3781,
+          "zIndex": 21,
+          "widthName": 60,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "2305d8d5-d33a-41fb-93f2-0490c91f086a": {
+        "id": "2305d8d5-d33a-41fb-93f2-0490c91f086a",
+        "name": "versionBranches",
+        "comment": "",
+        "columnIds": [
+          "e95098f5-a922-4519-a654-e5fd2227248d",
+          "95305b50-836b-403c-9279-95b422910c2b",
+          "436b8633-e2a7-4d39-acdd-7821be91e9f0",
+          "62c510d6-8509-4f20-8ba3-a82e59effbaa"
+        ],
+        "seqColumnIds": [
+          "e95098f5-a922-4519-a654-e5fd2227248d",
+          "95305b50-836b-403c-9279-95b422910c2b",
+          "436b8633-e2a7-4d39-acdd-7821be91e9f0",
+          "62c510d6-8509-4f20-8ba3-a82e59effbaa"
+        ],
+        "ui": {
+          "x": 2225.0947,
+          "y": 320.7344,
+          "zIndex": 14,
+          "widthName": 88,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "f10daee4-2a0f-4817-b4f9-0e76c90d2ba6": {
+        "id": "f10daee4-2a0f-4817-b4f9-0e76c90d2ba6",
+        "name": "updateHistoryTaskEvents",
+        "comment": "",
+        "columnIds": [
+          "fe2042fc-7534-4e55-a3aa-607d02db940b",
+          "5ca941c1-66e7-49f4-a83f-30861d758709",
+          "4e0ccedf-6968-4dfc-97b2-e72eff06f254",
+          "241d1bcb-b1d7-403e-beee-ad5d0fcee8a4",
+          "b5dfbccf-5ca8-471a-b6b7-bda5730a1a8e",
+          "aadfa7ae-6cc5-4fe1-b507-ab2ddc32bf47",
+          "d0720e8c-598a-457c-85ec-abb0068d7e3f"
+        ],
+        "seqColumnIds": [
+          "fe2042fc-7534-4e55-a3aa-607d02db940b",
+          "5ca941c1-66e7-49f4-a83f-30861d758709",
+          "4e0ccedf-6968-4dfc-97b2-e72eff06f254",
+          "241d1bcb-b1d7-403e-beee-ad5d0fcee8a4",
+          "b5dfbccf-5ca8-471a-b6b7-bda5730a1a8e",
+          "aadfa7ae-6cc5-4fe1-b507-ab2ddc32bf47",
+          "d0720e8c-598a-457c-85ec-abb0068d7e3f"
+        ],
+        "ui": {
+          "x": 19.8874,
+          "y": 847.9779,
+          "zIndex": 15,
+          "widthName": 133,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "b9337cc9-8a22-4b28-a381-21d4d4599769": {
+        "id": "b9337cc9-8a22-4b28-a381-21d4d4599769",
+        "name": "tasksInProgress",
+        "comment": "",
+        "columnIds": [
+          "07bc755c-0f9f-41ad-aa8f-c275043a5d91",
+          "3b557f0a-6bcc-491f-999e-776c7aa5f52c"
+        ],
+        "seqColumnIds": [
+          "07bc755c-0f9f-41ad-aa8f-c275043a5d91",
+          "3b557f0a-6bcc-491f-999e-776c7aa5f52c"
+        ],
+        "ui": {
+          "x": 7.0368,
+          "y": 597.3681,
+          "zIndex": 19,
+          "widthName": 84,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "731176bc-82a0-42f3-899d-66f41ca18f95": {
+        "id": "731176bc-82a0-42f3-899d-66f41ca18f95",
+        "name": "eventTypes",
+        "comment": "",
+        "columnIds": [
+          "dd71b156-59a0-48c5-9a52-220f94635135",
+          "bab12410-ac5d-432a-b8ea-e7638f4146dc",
+          "9e1d9fc6-4970-4744-a496-9a312577d9c7"
+        ],
+        "seqColumnIds": [
+          "dd71b156-59a0-48c5-9a52-220f94635135",
+          "bab12410-ac5d-432a-b8ea-e7638f4146dc",
+          "9e1d9fc6-4970-4744-a496-9a312577d9c7"
+        ],
+        "ui": {
+          "x": 1.3113,
+          "y": 1182.532,
+          "zIndex": 1,
+          "widthName": 61,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "01ed85f8-edc2-4aa8-862f-2f3005e6373a": {
+        "id": "01ed85f8-edc2-4aa8-862f-2f3005e6373a",
+        "name": "updateHistoryStepEvents",
+        "comment": "",
+        "columnIds": [
+          "94f811c6-e4cf-4454-af98-8a704802fa2a",
+          "79059dc3-8479-4db3-b7f9-2721d33dcaad",
+          "1d0ee4c7-1684-46ea-aab1-174565d45bbc",
+          "01b051a4-2048-4e6c-9c08-434518cb62bf",
+          "01d245e4-bae7-40ae-88f7-b00ea6a45d12",
+          "058f7c7a-7be8-4511-a3b2-f76e5f2db3c2"
+        ],
+        "seqColumnIds": [
+          "94f811c6-e4cf-4454-af98-8a704802fa2a",
+          "79059dc3-8479-4db3-b7f9-2721d33dcaad",
+          "1d0ee4c7-1684-46ea-aab1-174565d45bbc",
+          "01b051a4-2048-4e6c-9c08-434518cb62bf",
+          "01d245e4-bae7-40ae-88f7-b00ea6a45d12",
+          "058f7c7a-7be8-4511-a3b2-f76e5f2db3c2"
+        ],
+        "ui": {
+          "x": 599.6905,
+          "y": 1681.9572,
+          "zIndex": 20,
+          "widthName": 134,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "cf845ad0-4b1e-4541-8088-9ec1ffda86a7": {
+        "id": "cf845ad0-4b1e-4541-8088-9ec1ffda86a7",
+        "name": "updateHistoryStageEvents",
+        "comment": "",
+        "columnIds": [
+          "399c725b-e104-4c14-8d9b-d7f720cfcac4",
+          "8e39d993-8ef9-4c4e-a314-c93eb4f18dd7",
+          "c661c274-40ce-4b82-b4aa-aaa3b8b35ce0"
+        ],
+        "seqColumnIds": [
+          "399c725b-e104-4c14-8d9b-d7f720cfcac4",
+          "8e39d993-8ef9-4c4e-a314-c93eb4f18dd7",
+          "c661c274-40ce-4b82-b4aa-aaa3b8b35ce0"
+        ],
+        "ui": {
+          "x": 36.4664,
+          "y": 1426.178,
+          "zIndex": 24,
+          "widthName": 140,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "37fbd58c-87fe-4e87-bb76-ca1f7c4f71da": {
+        "id": "37fbd58c-87fe-4e87-bb76-ca1f7c4f71da",
+        "name": "updateHistoryErrors",
+        "comment": "",
+        "columnIds": [
+          "80cecc91-6a9e-4f54-a5dd-f063aa1bd2b9",
+          "296ad5ae-f8e1-4b5f-9231-07fb2c76533a",
+          "c3833fcf-f5df-4874-b4f1-f2a3a7d59657",
+          "cb34814a-7b70-4f55-8470-46581f6cdf25",
+          "63150129-2d44-436e-80fa-2f922b79abc3",
+          "7cc9f821-5915-4970-96b4-cb08a2031d84",
+          "a7a7ff02-d249-457c-b566-772b3b66ff99",
+          "0992065e-d319-456b-8fbd-203a1889d60a"
+        ],
+        "seqColumnIds": [
+          "80cecc91-6a9e-4f54-a5dd-f063aa1bd2b9",
+          "296ad5ae-f8e1-4b5f-9231-07fb2c76533a",
+          "c3833fcf-f5df-4874-b4f1-f2a3a7d59657",
+          "cb34814a-7b70-4f55-8470-46581f6cdf25",
+          "63150129-2d44-436e-80fa-2f922b79abc3",
+          "7cc9f821-5915-4970-96b4-cb08a2031d84",
+          "a7a7ff02-d249-457c-b566-772b3b66ff99",
+          "0992065e-d319-456b-8fbd-203a1889d60a"
+        ],
+        "ui": {
+          "x": 1312.3346,
+          "y": 1232.2869,
+          "zIndex": 9,
+          "widthName": 108,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "752f173f-9f1a-4d01-bb9f-f6c01d671ade": {
+        "id": "752f173f-9f1a-4d01-bb9f-f6c01d671ade",
+        "name": "updateHistoryStages",
+        "comment": "",
+        "columnIds": [
+          "c9e3cba8-e619-44d4-85cf-a9f7e21ea581",
+          "e7135f51-1f0f-4e45-be98-3d3dabd85bb1",
+          "fb5c36a5-4ab2-4011-87e4-36ee32045267",
+          "8d280a14-c41d-49b9-96dd-8b36d0ca8941"
+        ],
+        "seqColumnIds": [
+          "c9e3cba8-e619-44d4-85cf-a9f7e21ea581",
+          "e7135f51-1f0f-4e45-be98-3d3dabd85bb1",
+          "fb5c36a5-4ab2-4011-87e4-36ee32045267",
+          "8d280a14-c41d-49b9-96dd-8b36d0ca8941"
+        ],
+        "ui": {
+          "x": 585.2208,
+          "y": 1415.7996,
+          "zIndex": 16,
+          "widthName": 112,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "9e3131c7-a512-4c4d-812a-bf6ba4389e81": {
+        "id": "9e3131c7-a512-4c4d-812a-bf6ba4389e81",
+        "name": "oneTimeTasks",
+        "comment": "Не для MVP",
+        "columnIds": [],
+        "seqColumnIds": [],
+        "ui": {
+          "x": 2229.7786,
+          "y": 1291.9114,
+          "zIndex": 7,
+          "widthName": 75,
+          "widthComment": 67,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "b4378f87-138b-4db6-b933-4b57dd221262": {
+        "id": "b4378f87-138b-4db6-b933-4b57dd221262",
+        "name": "agents",
+        "comment": "",
+        "columnIds": [
+          "462ae32f-1b70-4e22-9166-058062452ba8",
+          "c833870d-7f5e-43ce-ab86-fddd3bcaf038",
+          "23f3936f-e830-44f7-ab7c-3eae35e2a57f",
+          "f8da4de5-61cb-4c6b-bb3d-313022210088"
+        ],
+        "seqColumnIds": [
+          "462ae32f-1b70-4e22-9166-058062452ba8",
+          "c833870d-7f5e-43ce-ab86-fddd3bcaf038",
+          "23f3936f-e830-44f7-ab7c-3eae35e2a57f",
+          "f8da4de5-61cb-4c6b-bb3d-313022210088"
+        ],
+        "ui": {
+          "x": 863.0991,
+          "y": 464.5442,
+          "zIndex": 10,
+          "widthName": 60,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "0fb075eb-b122-4d79-876d-9a9f4192b917": {
+        "id": "0fb075eb-b122-4d79-876d-9a9f4192b917",
+        "name": "heartbeat",
+        "comment": "",
+        "columnIds": [
+          "33613782-5d0e-480d-b276-b24865ef74b9",
+          "da2edc3e-736c-4cf8-bac4-29881c422cc2"
+        ],
+        "seqColumnIds": [
+          "33613782-5d0e-480d-b276-b24865ef74b9",
+          "da2edc3e-736c-4cf8-bac4-29881c422cc2"
+        ],
+        "ui": {
+          "x": 4.5711,
+          "y": 259.6884,
+          "zIndex": 8,
+          "widthName": 60,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "6944cd56-0f15-4e44-9359-fceef1eb73d9": {
+        "id": "6944cd56-0f15-4e44-9359-fceef1eb73d9",
+        "name": "userActivity",
+        "comment": "",
+        "columnIds": [
+          "a8018f55-3ef1-460c-bc9c-33ed15442d40",
+          "4e32ac4f-f0da-4607-aa43-e426285c6328",
+          "640b4724-6f97-4cef-9c2d-cf1da01ee016",
+          "839fbe8d-c122-4848-a162-bcb841accb50",
+          "346b6106-eb64-44fd-82ae-f3daa7e760fb"
+        ],
+        "seqColumnIds": [
+          "a8018f55-3ef1-460c-bc9c-33ed15442d40",
+          "4e32ac4f-f0da-4607-aa43-e426285c6328",
+          "640b4724-6f97-4cef-9c2d-cf1da01ee016",
+          "839fbe8d-c122-4848-a162-bcb841accb50",
+          "346b6106-eb64-44fd-82ae-f3daa7e760fb"
+        ],
+        "ui": {
+          "x": 1450.3354,
+          "y": 0,
+          "zIndex": 12,
+          "widthName": 63,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "264e4bbb-2ad0-4bdf-8206-374df85ec73e": {
+        "id": "264e4bbb-2ad0-4bdf-8206-374df85ec73e",
+        "name": "latestVersionsOfBranches",
+        "comment": "",
+        "columnIds": [
+          "ca55a048-b5c7-4302-9db8-ee938c60e062",
+          "557c46a5-9160-4d51-87f7-ac1aa0c77c36"
+        ],
+        "seqColumnIds": [
+          "ca55a048-b5c7-4302-9db8-ee938c60e062",
+          "557c46a5-9160-4d51-87f7-ac1aa0c77c36"
+        ],
+        "ui": {
+          "x": 2835,
+          "y": 366.6,
+          "zIndex": 6,
+          "widthName": 135,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "46b1080f-fa84-4212-90ae-44cce43fdd9f": {
+        "id": "46b1080f-fa84-4212-90ae-44cce43fdd9f",
+        "name": "latestVersionsOfConfigurations",
+        "comment": "",
+        "columnIds": [
+          "1f4f4556-fb72-4a48-8c62-0bfc6ba50454",
+          "bffbee63-be48-4f8e-a588-a475b936d35a"
+        ],
+        "seqColumnIds": [
+          "1f4f4556-fb72-4a48-8c62-0bfc6ba50454",
+          "bffbee63-be48-4f8e-a588-a475b936d35a"
+        ],
+        "ui": {
+          "x": 2829,
+          "y": 57.2,
+          "zIndex": 3,
+          "widthName": 165,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3": {
+        "id": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+        "name": "tasks",
+        "comment": "",
+        "columnIds": [
+          "923e5c73-5b5f-47ff-a2e4-c1b387ba6c38",
+          "25b421ab-08dd-4688-953f-ad237b93fba5",
+          "51d71ef2-9fe0-4cd3-b8b2-6531cfb30046",
+          "ac0ced6e-14af-4c41-b3fa-bae8c3961a1b",
+          "e1e6e9c5-7827-45a2-a99a-c412f8d26f5a",
+          "d5e50c04-44b3-43be-805b-b2d4024ccf8a",
+          "1732f538-c5a9-4842-adfd-4467b5a73992",
+          "6bbdf763-8bc0-4b08-94f1-b3f235e61a7c",
+          "cc292168-e67a-463f-83ab-9f47b0e6661b",
+          "4db36bae-2531-40e7-9acf-9c3ecb4bff66"
+        ],
+        "seqColumnIds": [
+          "923e5c73-5b5f-47ff-a2e4-c1b387ba6c38",
+          "25b421ab-08dd-4688-953f-ad237b93fba5",
+          "51d71ef2-9fe0-4cd3-b8b2-6531cfb30046",
+          "ac0ced6e-14af-4c41-b3fa-bae8c3961a1b",
+          "e1e6e9c5-7827-45a2-a99a-c412f8d26f5a",
+          "d5e50c04-44b3-43be-805b-b2d4024ccf8a",
+          "1732f538-c5a9-4842-adfd-4467b5a73992",
+          "6bbdf763-8bc0-4b08-94f1-b3f235e61a7c",
+          "cc292168-e67a-463f-83ab-9f47b0e6661b",
+          "4db36bae-2531-40e7-9acf-9c3ecb4bff66"
+        ],
+        "ui": {
+          "x": 610.2,
+          "y": 830.4,
+          "zIndex": 17,
+          "widthName": 60,
+          "widthComment": 60,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1727421784333,
+          "createAt": 1727421784333
+        }
+      }
+    },
+    "tableColumnEntities": {
+      "d5d0edee-919c-4674-a9a9-964b455019d6": {
+        "id": "d5d0edee-919c-4674-a9a9-964b455019d6",
+        "tableId": "4d776a3e-0f89-44ee-89c7-24ed482f6d33",
+        "name": "id",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 1,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784328,
+          "createAt": 1727421784328
+        }
+      },
+      "dc7e93a4-605b-4819-a572-64f617252ad7": {
+        "id": "dc7e93a4-605b-4819-a572-64f617252ad7",
+        "tableId": "4d776a3e-0f89-44ee-89c7-24ed482f6d33",
+        "name": "client",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "6b72d151-a91b-41bc-a44d-4e33c9fa6455": {
+        "id": "6b72d151-a91b-41bc-a44d-4e33c9fa6455",
+        "tableId": "4d776a3e-0f89-44ee-89c7-24ed482f6d33",
+        "name": "infobase",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "a8832044-27c6-45b2-8d90-4e1e9aa14503": {
+        "id": "a8832044-27c6-45b2-8d90-4e1e9aa14503",
+        "tableId": "4d776a3e-0f89-44ee-89c7-24ed482f6d33",
+        "name": "isActive",
+        "comment": "",
+        "dataType": "boolean",
+        "default": "true",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "b66dab4c-1e63-4a98-8793-72deda839d98": {
+        "id": "b66dab4c-1e63-4a98-8793-72deda839d98",
+        "tableId": "4d776a3e-0f89-44ee-89c7-24ed482f6d33",
+        "name": "created",
+        "comment": "",
+        "dataType": "timestamp with time zone",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 140,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "2f3d2b0b-3764-47c6-b70b-5c2c91269385": {
+        "id": "2f3d2b0b-3764-47c6-b70b-5c2c91269385",
+        "tableId": "4d776a3e-0f89-44ee-89c7-24ed482f6d33",
+        "name": "updated",
+        "comment": "",
+        "dataType": "timestamp with time zone",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 140,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "eb0f9628-5548-4559-9cb3-3b16aa31bd65": {
+        "id": "eb0f9628-5548-4559-9cb3-3b16aa31bd65",
+        "tableId": "4d776a3e-0f89-44ee-89c7-24ed482f6d33",
+        "name": "priorityUpdateBanTill",
+        "comment": "",
+        "dataType": "timestamp with time zone",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 114,
+          "widthComment": 60,
+          "widthDataType": 140,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "90144e0a-4b47-4d24-9120-3c8cf4d0d20a": {
+        "id": "90144e0a-4b47-4d24-9120-3c8cf4d0d20a",
+        "tableId": "eecd97f6-3ca5-463c-ba75-b08b386f3d86",
+        "name": "id",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 1,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "ee5a7452-961c-4c1f-8a55-96b7345e6bc0": {
+        "id": "ee5a7452-961c-4c1f-8a55-96b7345e6bc0",
+        "tableId": "eecd97f6-3ca5-463c-ba75-b08b386f3d86",
+        "name": "SID",
+        "comment": "",
+        "dataType": "varchar(60)",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 61,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "69c0c9b6-6e6a-459c-b194-ad04fd00e341": {
+        "id": "69c0c9b6-6e6a-459c-b194-ad04fd00e341",
+        "tableId": "c41d6309-7fd4-41e4-a51b-4d9e5160ec78",
+        "name": "id",
+        "comment": "",
+        "dataType": "int",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 1,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "acd6ab23-c2a0-4d12-8503-3707e7e204db": {
+        "id": "acd6ab23-c2a0-4d12-8503-3707e7e204db",
+        "tableId": "c41d6309-7fd4-41e4-a51b-4d9e5160ec78",
+        "name": "name",
+        "comment": "",
+        "dataType": "varchar(100)",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 67,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "3ac4de7b-f786-4536-99ae-c277af4f9978": {
+        "id": "3ac4de7b-f786-4536-99ae-c277af4f9978",
+        "tableId": "c41d6309-7fd4-41e4-a51b-4d9e5160ec78",
+        "name": "serverType",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "9535151d-cd7c-42cf-9d02-ba76d6fee5f5": {
+        "id": "9535151d-cd7c-42cf-9d02-ba76d6fee5f5",
+        "tableId": "c41d6309-7fd4-41e4-a51b-4d9e5160ec78",
+        "name": "updateThreadLimit",
+        "comment": "",
+        "dataType": "smallint",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 102,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "f6f9fc64-dd32-44d1-a303-decad90eab38": {
+        "id": "f6f9fc64-dd32-44d1-a303-decad90eab38",
+        "tableId": "c41d6309-7fd4-41e4-a51b-4d9e5160ec78",
+        "name": "isAvailable",
+        "comment": "",
+        "dataType": "boolean",
+        "default": "true",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "c3771dfb-6cb4-429f-9e42-3125c54b453a": {
+        "id": "c3771dfb-6cb4-429f-9e42-3125c54b453a",
+        "tableId": "c41d6309-7fd4-41e4-a51b-4d9e5160ec78",
+        "name": "updatePriority",
+        "comment": "",
+        "dataType": "int",
+        "default": "0",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 77,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "ae7fea62-50a5-4cbe-a527-a7d2156c17cf": {
+        "id": "ae7fea62-50a5-4cbe-a527-a7d2156c17cf",
+        "tableId": "c41d6309-7fd4-41e4-a51b-4d9e5160ec78",
+        "name": "owner",
+        "comment": "",
+        "dataType": "int",
+        "default": "NULL",
+        "options": 0,
+        "ui": {
+          "keys": 2,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "a5cb8f12-0c7c-4280-b063-a6546678a5e9": {
+        "id": "a5cb8f12-0c7c-4280-b063-a6546678a5e9",
+        "tableId": "ef4c8daf-e39e-4300-8fe4-3da8cbfc5920",
+        "name": "id",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 1,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "5e01d451-aa1d-4172-b11e-2a48fbed56b7": {
+        "id": "5e01d451-aa1d-4172-b11e-2a48fbed56b7",
+        "tableId": "ef4c8daf-e39e-4300-8fe4-3da8cbfc5920",
+        "name": "name",
+        "comment": "",
+        "dataType": "varchar(50)",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 61,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "dd60f27f-9115-4eca-b3cf-37f1187aac58": {
+        "id": "dd60f27f-9115-4eca-b3cf-37f1187aac58",
+        "tableId": "ef4c8daf-e39e-4300-8fe4-3da8cbfc5920",
+        "name": "defaultUpdateThreadLimit",
+        "comment": "",
+        "dataType": "smallint",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 140,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "2f08ae55-3281-489f-90e5-a68110a2ea89": {
+        "id": "2f08ae55-3281-489f-90e5-a68110a2ea89",
+        "tableId": "b174d75a-f37f-4eb6-801b-b30db90f2089",
+        "name": "id",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 1,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "0a78d060-725d-4334-aa82-200d9064921b": {
+        "id": "0a78d060-725d-4334-aa82-200d9064921b",
+        "tableId": "b174d75a-f37f-4eb6-801b-b30db90f2089",
+        "name": "client",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "10515846-5945-4b65-b8ff-a616be8079ee": {
+        "id": "10515846-5945-4b65-b8ff-a616be8079ee",
+        "tableId": "b174d75a-f37f-4eb6-801b-b30db90f2089",
+        "name": "name",
+        "comment": "",
+        "dataType": "varchar(100)",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 67,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "e9d95bd5-2639-47b5-84fc-ff1380c0d3f6": {
+        "id": "e9d95bd5-2639-47b5-84fc-ff1380c0d3f6",
+        "tableId": "b174d75a-f37f-4eb6-801b-b30db90f2089",
+        "name": "configuration",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 73,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "7c2d609a-993e-4da4-add4-6dd9e3fd67f4": {
+        "id": "7c2d609a-993e-4da4-add4-6dd9e3fd67f4",
+        "tableId": "b174d75a-f37f-4eb6-801b-b30db90f2089",
+        "name": "version",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784330,
+          "createAt": 1727421784330
+        }
+      },
+      "84394934-b480-4871-b637-57e8bd69b06c": {
+        "id": "84394934-b480-4871-b637-57e8bd69b06c",
+        "tableId": "b174d75a-f37f-4eb6-801b-b30db90f2089",
+        "name": "applicationServer",
+        "comment": "",
+        "dataType": "int",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 93,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "8eeaa1fb-ef20-4f21-b2f3-959c19fa6069": {
+        "id": "8eeaa1fb-ef20-4f21-b2f3-959c19fa6069",
+        "tableId": "b174d75a-f37f-4eb6-801b-b30db90f2089",
+        "name": "databaseServer",
+        "comment": "",
+        "dataType": "int",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 83,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "b7319e31-02c2-4a38-9a16-c6cf41072c6e": {
+        "id": "b7319e31-02c2-4a38-9a16-c6cf41072c6e",
+        "tableId": "b174d75a-f37f-4eb6-801b-b30db90f2089",
+        "name": "errorCount",
+        "comment": "",
+        "dataType": "int",
+        "default": "0",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "231fd7b3-ad83-4ba7-929f-dbe26ae78a0a": {
+        "id": "231fd7b3-ad83-4ba7-929f-dbe26ae78a0a",
+        "tableId": "95692296-4add-431f-864d-7f9329fc5545",
+        "name": "id",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 1,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "f08e8e29-a746-45f7-b7e0-79a27d9d72be": {
+        "id": "f08e8e29-a746-45f7-b7e0-79a27d9d72be",
+        "tableId": "95692296-4add-431f-864d-7f9329fc5545",
+        "name": "internalName?",
+        "comment": "",
+        "dataType": "varchar(64)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 79,
+          "widthComment": 60,
+          "widthDataType": 61,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "06f9272e-0b97-4bc5-89e2-60d5f5c51b2e": {
+        "id": "06f9272e-0b97-4bc5-89e2-60d5f5c51b2e",
+        "tableId": "95692296-4add-431f-864d-7f9329fc5545",
+        "name": "name",
+        "comment": "",
+        "dataType": "varchar(100)",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 67,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "3f62fad2-6e19-45aa-8da9-309d28eada06": {
+        "id": "3f62fad2-6e19-45aa-8da9-309d28eada06",
+        "tableId": "95692296-4add-431f-864d-7f9329fc5545",
+        "name": "isAvailable",
+        "comment": "",
+        "dataType": "boolean",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "42246fb5-335b-4831-907c-c5e8b7985afd": {
+        "id": "42246fb5-335b-4831-907c-c5e8b7985afd",
+        "tableId": "95692296-4add-431f-864d-7f9329fc5545",
+        "name": "updatePriority",
+        "comment": "",
+        "dataType": "smallint",
+        "default": "0",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 77,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "9e692daa-0316-407e-a570-f0ecae850479": {
+        "id": "9e692daa-0316-407e-a570-f0ecae850479",
+        "tableId": "59920f02-6ddf-4350-8298-0a83f032cdaf",
+        "name": "id",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 1,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "bbf4530a-c675-4c2e-96c7-72a90f635831": {
+        "id": "bbf4530a-c675-4c2e-96c7-72a90f635831",
+        "tableId": "59920f02-6ddf-4350-8298-0a83f032cdaf",
+        "name": "branch",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "4e8d550e-d592-4a68-896d-aefed59d8204": {
+        "id": "4e8d550e-d592-4a68-896d-aefed59d8204",
+        "tableId": "59920f02-6ddf-4350-8298-0a83f032cdaf",
+        "name": "release",
+        "comment": "",
+        "dataType": "smallint",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "528427a2-a902-44d8-a39e-9d3cd581636e": {
+        "id": "528427a2-a902-44d8-a39e-9d3cd581636e",
+        "tableId": "59920f02-6ddf-4350-8298-0a83f032cdaf",
+        "name": "subrelease",
+        "comment": "",
+        "dataType": "smallint",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "a3225d92-6e6e-4aa6-aec8-88f83bab44f3": {
+        "id": "a3225d92-6e6e-4aa6-aec8-88f83bab44f3",
+        "tableId": "59920f02-6ddf-4350-8298-0a83f032cdaf",
+        "name": "version",
+        "comment": "",
+        "dataType": "smallint",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "b71bf94d-abb6-4018-9bd2-d7d29c39a3c5": {
+        "id": "b71bf94d-abb6-4018-9bd2-d7d29c39a3c5",
+        "tableId": "59920f02-6ddf-4350-8298-0a83f032cdaf",
+        "name": "build",
+        "comment": "",
+        "dataType": "smallint",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "d584b328-5d7a-4fed-8d2d-e2d823487e94": {
+        "id": "d584b328-5d7a-4fed-8d2d-e2d823487e94",
+        "tableId": "59920f02-6ddf-4350-8298-0a83f032cdaf",
+        "name": "isAvailable",
+        "comment": "",
+        "dataType": "boolean",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "9b4c0c41-ee83-4fd4-b060-8478cbdac98b": {
+        "id": "9b4c0c41-ee83-4fd4-b060-8478cbdac98b",
+        "tableId": "59920f02-6ddf-4350-8298-0a83f032cdaf",
+        "name": "updatePriority",
+        "comment": "автоприращение в разрезе веток",
+        "dataType": "int",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 77,
+          "widthComment": 187,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "fab53164-69ae-4730-80fa-5205435e72e0": {
+        "id": "fab53164-69ae-4730-80fa-5205435e72e0",
+        "tableId": "1f765ac2-31f6-47d1-9638-dfc596a16b00",
+        "name": "name",
+        "comment": "",
+        "dataType": "varchar(200)",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 1,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 67,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "371292f1-774b-4265-9a96-84fd6c9d70a4": {
+        "id": "371292f1-774b-4265-9a96-84fd6c9d70a4",
+        "tableId": "1f765ac2-31f6-47d1-9638-dfc596a16b00",
+        "name": "valueType",
+        "comment": "",
+        "dataType": "smallint",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "dec8f9f9-945e-4dfc-a3ec-4cb29342eb01": {
+        "id": "dec8f9f9-945e-4dfc-a3ec-4cb29342eb01",
+        "tableId": "1f765ac2-31f6-47d1-9638-dfc596a16b00",
+        "name": "valueB",
+        "comment": "",
+        "dataType": "boolean",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "40c78d2b-94ab-4d74-84d3-c788a3dcd93b": {
+        "id": "40c78d2b-94ab-4d74-84d3-c788a3dcd93b",
+        "tableId": "1f765ac2-31f6-47d1-9638-dfc596a16b00",
+        "name": "valueI",
+        "comment": "",
+        "dataType": "integer",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "e95098f5-a922-4519-a654-e5fd2227248d": {
+        "id": "e95098f5-a922-4519-a654-e5fd2227248d",
+        "tableId": "2305d8d5-d33a-41fb-93f2-0490c91f086a",
+        "name": "id",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 1,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "95305b50-836b-403c-9279-95b422910c2b": {
+        "id": "95305b50-836b-403c-9279-95b422910c2b",
+        "tableId": "2305d8d5-d33a-41fb-93f2-0490c91f086a",
+        "name": "name",
+        "comment": "",
+        "dataType": "varchar(100)",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 67,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "436b8633-e2a7-4d39-acdd-7821be91e9f0": {
+        "id": "436b8633-e2a7-4d39-acdd-7821be91e9f0",
+        "tableId": "2305d8d5-d33a-41fb-93f2-0490c91f086a",
+        "name": "configuration",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 73,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "62c510d6-8509-4f20-8ba3-a82e59effbaa": {
+        "id": "62c510d6-8509-4f20-8ba3-a82e59effbaa",
+        "tableId": "2305d8d5-d33a-41fb-93f2-0490c91f086a",
+        "name": "isAvailable",
+        "comment": "",
+        "dataType": "boolean",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "fe2042fc-7534-4e55-a3aa-607d02db940b": {
+        "id": "fe2042fc-7534-4e55-a3aa-607d02db940b",
+        "tableId": "f10daee4-2a0f-4817-b4f9-0e76c90d2ba6",
+        "name": "task",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 3,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "5ca941c1-66e7-49f4-a83f-30861d758709": {
+        "id": "5ca941c1-66e7-49f4-a83f-30861d758709",
+        "tableId": "f10daee4-2a0f-4817-b4f9-0e76c90d2ba6",
+        "name": "eventType",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 3,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "4e0ccedf-6968-4dfc-97b2-e72eff06f254": {
+        "id": "4e0ccedf-6968-4dfc-97b2-e72eff06f254",
+        "tableId": "f10daee4-2a0f-4817-b4f9-0e76c90d2ba6",
+        "name": "date",
+        "comment": "",
+        "dataType": "timestamp",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "241d1bcb-b1d7-403e-beee-ad5d0fcee8a4": {
+        "id": "241d1bcb-b1d7-403e-beee-ad5d0fcee8a4",
+        "tableId": "f10daee4-2a0f-4817-b4f9-0e76c90d2ba6",
+        "name": "description",
+        "comment": "",
+        "dataType": "text",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 61,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "b5dfbccf-5ca8-471a-b6b7-bda5730a1a8e": {
+        "id": "b5dfbccf-5ca8-471a-b6b7-bda5730a1a8e",
+        "tableId": "f10daee4-2a0f-4817-b4f9-0e76c90d2ba6",
+        "name": "currentVersion",
+        "comment": "",
+        "dataType": "varchar(19)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 79,
+          "widthComment": 60,
+          "widthDataType": 61,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "aadfa7ae-6cc5-4fe1-b507-ab2ddc32bf47": {
+        "id": "aadfa7ae-6cc5-4fe1-b507-ab2ddc32bf47",
+        "tableId": "f10daee4-2a0f-4817-b4f9-0e76c90d2ba6",
+        "name": "targetVersion",
+        "comment": "",
+        "dataType": "varchar(19)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 73,
+          "widthComment": 60,
+          "widthDataType": 61,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "d0720e8c-598a-457c-85ec-abb0068d7e3f": {
+        "id": "d0720e8c-598a-457c-85ec-abb0068d7e3f",
+        "tableId": "f10daee4-2a0f-4817-b4f9-0e76c90d2ba6",
+        "name": "stagesPlanned",
+        "comment": "",
+        "dataType": "int",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 78,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "07bc755c-0f9f-41ad-aa8f-c275043a5d91": {
+        "id": "07bc755c-0f9f-41ad-aa8f-c275043a5d91",
+        "tableId": "b9337cc9-8a22-4b28-a381-21d4d4599769",
+        "name": "id",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 3,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "3b557f0a-6bcc-491f-999e-776c7aa5f52c": {
+        "id": "3b557f0a-6bcc-491f-999e-776c7aa5f52c",
+        "tableId": "b9337cc9-8a22-4b28-a381-21d4d4599769",
+        "name": "infobase",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "dd71b156-59a0-48c5-9a52-220f94635135": {
+        "id": "dd71b156-59a0-48c5-9a52-220f94635135",
+        "tableId": "731176bc-82a0-42f3-899d-66f41ca18f95",
+        "name": "id",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 1,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784331,
+          "createAt": 1727421784331
+        }
+      },
+      "bab12410-ac5d-432a-b8ea-e7638f4146dc": {
+        "id": "bab12410-ac5d-432a-b8ea-e7638f4146dc",
+        "tableId": "731176bc-82a0-42f3-899d-66f41ca18f95",
+        "name": "name",
+        "comment": "",
+        "dataType": "varchar(100)",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 67,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "9e1d9fc6-4970-4744-a496-9a312577d9c7": {
+        "id": "9e1d9fc6-4970-4744-a496-9a312577d9c7",
+        "tableId": "731176bc-82a0-42f3-899d-66f41ca18f95",
+        "name": "descriptionTemplate",
+        "comment": "",
+        "dataType": "text",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 109,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "94f811c6-e4cf-4454-af98-8a704802fa2a": {
+        "id": "94f811c6-e4cf-4454-af98-8a704802fa2a",
+        "tableId": "01ed85f8-edc2-4aa8-862f-2f3005e6373a",
+        "name": "id",
+        "comment": "",
+        "dataType": "uuid",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 1,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "79059dc3-8479-4db3-b7f9-2721d33dcaad": {
+        "id": "79059dc3-8479-4db3-b7f9-2721d33dcaad",
+        "tableId": "01ed85f8-edc2-4aa8-862f-2f3005e6373a",
+        "name": "task",
+        "comment": "",
+        "dataType": "int",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "1d0ee4c7-1684-46ea-aab1-174565d45bbc": {
+        "id": "1d0ee4c7-1684-46ea-aab1-174565d45bbc",
+        "tableId": "01ed85f8-edc2-4aa8-862f-2f3005e6373a",
+        "name": "eventType",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "01b051a4-2048-4e6c-9c08-434518cb62bf": {
+        "id": "01b051a4-2048-4e6c-9c08-434518cb62bf",
+        "tableId": "01ed85f8-edc2-4aa8-862f-2f3005e6373a",
+        "name": "stage",
+        "comment": "",
+        "dataType": "uuid",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "01d245e4-bae7-40ae-88f7-b00ea6a45d12": {
+        "id": "01d245e4-bae7-40ae-88f7-b00ea6a45d12",
+        "tableId": "01ed85f8-edc2-4aa8-862f-2f3005e6373a",
+        "name": "date",
+        "comment": "",
+        "dataType": "timestamp",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "058f7c7a-7be8-4511-a3b2-f76e5f2db3c2": {
+        "id": "058f7c7a-7be8-4511-a3b2-f76e5f2db3c2",
+        "tableId": "01ed85f8-edc2-4aa8-862f-2f3005e6373a",
+        "name": "description",
+        "comment": "",
+        "dataType": "text",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 61,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "399c725b-e104-4c14-8d9b-d7f720cfcac4": {
+        "id": "399c725b-e104-4c14-8d9b-d7f720cfcac4",
+        "tableId": "cf845ad0-4b1e-4541-8088-9ec1ffda86a7",
+        "name": "stage",
+        "comment": "",
+        "dataType": "uuid",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 3,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "8e39d993-8ef9-4c4e-a314-c93eb4f18dd7": {
+        "id": "8e39d993-8ef9-4c4e-a314-c93eb4f18dd7",
+        "tableId": "cf845ad0-4b1e-4541-8088-9ec1ffda86a7",
+        "name": "eventType",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 3,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "c661c274-40ce-4b82-b4aa-aaa3b8b35ce0": {
+        "id": "c661c274-40ce-4b82-b4aa-aaa3b8b35ce0",
+        "tableId": "cf845ad0-4b1e-4541-8088-9ec1ffda86a7",
+        "name": "date",
+        "comment": "",
+        "dataType": "timestamp",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "80cecc91-6a9e-4f54-a5dd-f063aa1bd2b9": {
+        "id": "80cecc91-6a9e-4f54-a5dd-f063aa1bd2b9",
+        "tableId": "37fbd58c-87fe-4e87-bb76-ca1f7c4f71da",
+        "name": "infobase",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 3,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "296ad5ae-f8e1-4b5f-9231-07fb2c76533a": {
+        "id": "296ad5ae-f8e1-4b5f-9231-07fb2c76533a",
+        "tableId": "37fbd58c-87fe-4e87-bb76-ca1f7c4f71da",
+        "name": "task",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 3,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "c3833fcf-f5df-4874-b4f1-f2a3a7d59657": {
+        "id": "c3833fcf-f5df-4874-b4f1-f2a3a7d59657",
+        "tableId": "37fbd58c-87fe-4e87-bb76-ca1f7c4f71da",
+        "name": "date",
+        "comment": "",
+        "dataType": "timestamp",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 1,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "cb34814a-7b70-4f55-8470-46581f6cdf25": {
+        "id": "cb34814a-7b70-4f55-8470-46581f6cdf25",
+        "tableId": "37fbd58c-87fe-4e87-bb76-ca1f7c4f71da",
+        "name": "description",
+        "comment": "",
+        "dataType": "text",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 61,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "63150129-2d44-436e-80fa-2f922b79abc3": {
+        "id": "63150129-2d44-436e-80fa-2f922b79abc3",
+        "tableId": "37fbd58c-87fe-4e87-bb76-ca1f7c4f71da",
+        "name": "errorCode",
+        "comment": "",
+        "dataType": "int",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "7cc9f821-5915-4970-96b4-cb08a2031d84": {
+        "id": "7cc9f821-5915-4970-96b4-cb08a2031d84",
+        "tableId": "37fbd58c-87fe-4e87-bb76-ca1f7c4f71da",
+        "name": "errorDescription",
+        "comment": "",
+        "dataType": "text",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 88,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "a7a7ff02-d249-457c-b566-772b3b66ff99": {
+        "id": "a7a7ff02-d249-457c-b566-772b3b66ff99",
+        "tableId": "37fbd58c-87fe-4e87-bb76-ca1f7c4f71da",
+        "name": "errorStage",
+        "comment": "",
+        "dataType": "uuid",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 2,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "0992065e-d319-456b-8fbd-203a1889d60a": {
+        "id": "0992065e-d319-456b-8fbd-203a1889d60a",
+        "tableId": "37fbd58c-87fe-4e87-bb76-ca1f7c4f71da",
+        "name": "errorStep",
+        "comment": "",
+        "dataType": "uuid",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 2,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "c9e3cba8-e619-44d4-85cf-a9f7e21ea581": {
+        "id": "c9e3cba8-e619-44d4-85cf-a9f7e21ea581",
+        "tableId": "752f173f-9f1a-4d01-bb9f-f6c01d671ade",
+        "name": "id",
+        "comment": "",
+        "dataType": "uuid",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 1,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "e7135f51-1f0f-4e45-be98-3d3dabd85bb1": {
+        "id": "e7135f51-1f0f-4e45-be98-3d3dabd85bb1",
+        "tableId": "752f173f-9f1a-4d01-bb9f-f6c01d671ade",
+        "name": "task",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "fb5c36a5-4ab2-4011-87e4-36ee32045267": {
+        "id": "fb5c36a5-4ab2-4011-87e4-36ee32045267",
+        "tableId": "752f173f-9f1a-4d01-bb9f-f6c01d671ade",
+        "name": "currentVersion",
+        "comment": "",
+        "dataType": "varchar(19)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 79,
+          "widthComment": 60,
+          "widthDataType": 61,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "8d280a14-c41d-49b9-96dd-8b36d0ca8941": {
+        "id": "8d280a14-c41d-49b9-96dd-8b36d0ca8941",
+        "tableId": "752f173f-9f1a-4d01-bb9f-f6c01d671ade",
+        "name": "targetVersion",
+        "comment": "",
+        "dataType": "varchar(19)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 73,
+          "widthComment": 60,
+          "widthDataType": 61,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "462ae32f-1b70-4e22-9166-058062452ba8": {
+        "id": "462ae32f-1b70-4e22-9166-058062452ba8",
+        "tableId": "b4378f87-138b-4db6-b933-4b57dd221262",
+        "name": "id",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 1,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "c833870d-7f5e-43ce-ab86-fddd3bcaf038": {
+        "id": "c833870d-7f5e-43ce-ab86-fddd3bcaf038",
+        "tableId": "b4378f87-138b-4db6-b933-4b57dd221262",
+        "name": "host",
+        "comment": "",
+        "dataType": "int",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "23f3936f-e830-44f7-ab7c-3eae35e2a57f": {
+        "id": "23f3936f-e830-44f7-ab7c-3eae35e2a57f",
+        "tableId": "b4378f87-138b-4db6-b933-4b57dd221262",
+        "name": "token",
+        "comment": "",
+        "dataType": "varchar",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "f8da4de5-61cb-4c6b-bb3d-313022210088": {
+        "id": "f8da4de5-61cb-4c6b-bb3d-313022210088",
+        "tableId": "b4378f87-138b-4db6-b933-4b57dd221262",
+        "name": "updateThreadLimit",
+        "comment": "",
+        "dataType": "smallint",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 102,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "33613782-5d0e-480d-b276-b24865ef74b9": {
+        "id": "33613782-5d0e-480d-b276-b24865ef74b9",
+        "tableId": "0fb075eb-b122-4d79-876d-9a9f4192b917",
+        "name": "task",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 3,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "da2edc3e-736c-4cf8-bac4-29881c422cc2": {
+        "id": "da2edc3e-736c-4cf8-bac4-29881c422cc2",
+        "tableId": "0fb075eb-b122-4d79-876d-9a9f4192b917",
+        "name": "timestamp",
+        "comment": "",
+        "dataType": "timestamp",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 1,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "a8018f55-3ef1-460c-bc9c-33ed15442d40": {
+        "id": "a8018f55-3ef1-460c-bc9c-33ed15442d40",
+        "tableId": "6944cd56-0f15-4e44-9359-fceef1eb73d9",
+        "name": "infobase",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 3,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "4e32ac4f-f0da-4607-aa43-e426285c6328": {
+        "id": "4e32ac4f-f0da-4607-aa43-e426285c6328",
+        "tableId": "6944cd56-0f15-4e44-9359-fceef1eb73d9",
+        "name": "date",
+        "comment": "",
+        "dataType": "date",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 1,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "640b4724-6f97-4cef-9c2d-cf1da01ee016": {
+        "id": "640b4724-6f97-4cef-9c2d-cf1da01ee016",
+        "tableId": "6944cd56-0f15-4e44-9359-fceef1eb73d9",
+        "name": "has_user_activity",
+        "comment": "",
+        "dataType": "boolean",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 89,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "839fbe8d-c122-4848-a162-bcb841accb50": {
+        "id": "839fbe8d-c122-4848-a162-bcb841accb50",
+        "tableId": "6944cd56-0f15-4e44-9359-fceef1eb73d9",
+        "name": "number_of_users",
+        "comment": "",
+        "dataType": "int",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 92,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "346b6106-eb64-44fd-82ae-f3daa7e760fb": {
+        "id": "346b6106-eb64-44fd-82ae-f3daa7e760fb",
+        "tableId": "6944cd56-0f15-4e44-9359-fceef1eb73d9",
+        "name": "number_of_actions",
+        "comment": "",
+        "dataType": "int",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 102,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "ca55a048-b5c7-4302-9db8-ee938c60e062": {
+        "id": "ca55a048-b5c7-4302-9db8-ee938c60e062",
+        "tableId": "264e4bbb-2ad0-4bdf-8206-374df85ec73e",
+        "name": "branch",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 3,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "557c46a5-9160-4d51-87f7-ac1aa0c77c36": {
+        "id": "557c46a5-9160-4d51-87f7-ac1aa0c77c36",
+        "tableId": "264e4bbb-2ad0-4bdf-8206-374df85ec73e",
+        "name": "version",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "1f4f4556-fb72-4a48-8c62-0bfc6ba50454": {
+        "id": "1f4f4556-fb72-4a48-8c62-0bfc6ba50454",
+        "tableId": "46b1080f-fa84-4212-90ae-44cce43fdd9f",
+        "name": "configuration",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 3,
+          "widthName": 73,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "bffbee63-be48-4f8e-a588-a475b936d35a": {
+        "id": "bffbee63-be48-4f8e-a588-a475b936d35a",
+        "tableId": "46b1080f-fa84-4212-90ae-44cce43fdd9f",
+        "name": "version",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784332,
+          "createAt": 1727421784332
+        }
+      },
+      "923e5c73-5b5f-47ff-a2e4-c1b387ba6c38": {
+        "id": "923e5c73-5b5f-47ff-a2e4-c1b387ba6c38",
+        "tableId": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+        "name": "id",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 10,
+        "ui": {
+          "keys": 1,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784333,
+          "createAt": 1727421784333
+        }
+      },
+      "25b421ab-08dd-4688-953f-ad237b93fba5": {
+        "id": "25b421ab-08dd-4688-953f-ad237b93fba5",
+        "tableId": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+        "name": "infobase",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784333,
+          "createAt": 1727421784333
+        }
+      },
+      "51d71ef2-9fe0-4cd3-b8b2-6531cfb30046": {
+        "id": "51d71ef2-9fe0-4cd3-b8b2-6531cfb30046",
+        "tableId": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+        "name": "agent",
+        "comment": "",
+        "dataType": "serial",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784333,
+          "createAt": 1727421784333
+        }
+      },
+      "ac0ced6e-14af-4c41-b3fa-bae8c3961a1b": {
+        "id": "ac0ced6e-14af-4c41-b3fa-bae8c3961a1b",
+        "tableId": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+        "name": "created",
+        "comment": "",
+        "dataType": "timestamp",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784333,
+          "createAt": 1727421784333
+        }
+      },
+      "e1e6e9c5-7827-45a2-a99a-c412f8d26f5a": {
+        "id": "e1e6e9c5-7827-45a2-a99a-c412f8d26f5a",
+        "tableId": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+        "name": "hasFailed",
+        "comment": "",
+        "dataType": "boolean",
+        "default": "false",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784333,
+          "createAt": 1727421784333
+        }
+      },
+      "d5e50c04-44b3-43be-805b-b2d4024ccf8a": {
+        "id": "d5e50c04-44b3-43be-805b-b2d4024ccf8a",
+        "tableId": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+        "name": "priorityUpdate",
+        "comment": "",
+        "dataType": "boolean",
+        "default": "false",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 79,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784333,
+          "createAt": 1727421784333
+        }
+      },
+      "1732f538-c5a9-4842-adfd-4467b5a73992": {
+        "id": "1732f538-c5a9-4842-adfd-4467b5a73992",
+        "tableId": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+        "name": "targetVersion",
+        "comment": "",
+        "dataType": "varchar(19)",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 0,
+          "widthName": 73,
+          "widthComment": 60,
+          "widthDataType": 61,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784333,
+          "createAt": 1727421784333
+        }
+      },
+      "6bbdf763-8bc0-4b08-94f1-b3f235e61a7c": {
+        "id": "6bbdf763-8bc0-4b08-94f1-b3f235e61a7c",
+        "tableId": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+        "name": "applicationServer",
+        "comment": "",
+        "dataType": "int",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 93,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784333,
+          "createAt": 1727421784333
+        }
+      },
+      "cc292168-e67a-463f-83ab-9f47b0e6661b": {
+        "id": "cc292168-e67a-463f-83ab-9f47b0e6661b",
+        "tableId": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+        "name": "databaseServer",
+        "comment": "",
+        "dataType": "int",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 83,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784333,
+          "createAt": 1727421784333
+        }
+      },
+      "4db36bae-2531-40e7-9acf-9c3ecb4bff66": {
+        "id": "4db36bae-2531-40e7-9acf-9c3ecb4bff66",
+        "tableId": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+        "name": "agentHost",
+        "comment": "",
+        "dataType": "int",
+        "default": "",
+        "options": 8,
+        "ui": {
+          "keys": 2,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1727421784333,
+          "createAt": 1727421784333
+        }
+      }
+    },
+    "relationshipEntities": {
+      "6ff3388c-2d5a-4263-97ba-14cc118b6d7a": {
+        "id": "6ff3388c-2d5a-4263-97ba-14cc118b6d7a",
+        "identification": false,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "ef4c8daf-e39e-4300-8fe4-3da8cbfc5920",
+          "columnIds": [
+            "a5cb8f12-0c7c-4280-b063-a6546678a5e9"
+          ],
+          "x": 2173.5988,
+          "y": 988.2007,
+          "direction": 1
+        },
+        "end": {
+          "tableId": "c41d6309-7fd4-41e4-a51b-4d9e5160ec78",
+          "columnIds": [
+            "3ac4de7b-f786-4536-99ae-c277af4f9978"
+          ],
+          "x": 1886.0883,
+          "y": 1059.7355,
+          "direction": 2
+        },
+        "meta": {
+          "updateAt": 1727421784334,
+          "createAt": 1727421784334
+        }
+      },
+      "02bb673b-2c60-4e86-9b30-d3ebb22eae45": {
+        "id": "02bb673b-2c60-4e86-9b30-d3ebb22eae45",
+        "identification": false,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "c41d6309-7fd4-41e4-a51b-4d9e5160ec78",
+          "columnIds": [
+            "69c0c9b6-6e6a-459c-b194-ad04fd00e341"
+          ],
+          "x": 1541.0883,
+          "y": 891.7355,
+          "direction": 4
+        },
+        "end": {
+          "tableId": "b174d75a-f37f-4eb6-801b-b30db90f2089",
+          "columnIds": [
+            "84394934-b480-4871-b637-57e8bd69b06c"
+          ],
+          "x": 1650.901,
+          "y": 597.3333,
+          "direction": 8
+        },
+        "meta": {
+          "updateAt": 1727421784334,
+          "createAt": 1727421784334
+        }
+      },
+      "a05e2614-1a7d-48e5-853b-acfbf21a776a": {
+        "id": "a05e2614-1a7d-48e5-853b-acfbf21a776a",
+        "identification": false,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "c41d6309-7fd4-41e4-a51b-4d9e5160ec78",
+          "columnIds": [
+            "69c0c9b6-6e6a-459c-b194-ad04fd00e341"
+          ],
+          "x": 1679.0883,
+          "y": 891.7355,
+          "direction": 4
+        },
+        "end": {
+          "tableId": "b174d75a-f37f-4eb6-801b-b30db90f2089",
+          "columnIds": [
+            "8eeaa1fb-ef20-4f21-b2f3-959c19fa6069"
+          ],
+          "x": 1785.901,
+          "y": 597.3333,
+          "direction": 8
+        },
+        "meta": {
+          "updateAt": 1727421784334,
+          "createAt": 1727421784334
+        }
+      },
+      "2a2373bc-70e1-48f6-b673-2b33cb3331b0": {
+        "id": "2a2373bc-70e1-48f6-b673-2b33cb3331b0",
+        "identification": false,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "59920f02-6ddf-4350-8298-0a83f032cdaf",
+          "columnIds": [
+            "9e692daa-0316-407e-a570-f0ecae850479"
+          ],
+          "x": 2306.1479,
+          "y": 749.2007,
+          "direction": 1
+        },
+        "end": {
+          "tableId": "b174d75a-f37f-4eb6-801b-b30db90f2089",
+          "columnIds": [
+            "7c2d609a-993e-4da4-add4-6dd9e3fd67f4"
+          ],
+          "x": 1853.401,
+          "y": 535.3333,
+          "direction": 2
+        },
+        "meta": {
+          "updateAt": 1727421784334,
+          "createAt": 1727421784334
+        }
+      },
+      "4845a114-f7da-4871-98cd-c091c90f4224": {
+        "id": "4845a114-f7da-4871-98cd-c091c90f4224",
+        "identification": false,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "95692296-4add-431f-864d-7f9329fc5545",
+          "columnIds": [
+            "231fd7b3-ad83-4ba7-929f-dbe26ae78a0a"
+          ],
+          "x": 2415.5,
+          "y": 176,
+          "direction": 8
+        },
+        "end": {
+          "tableId": "2305d8d5-d33a-41fb-93f2-0490c91f086a",
+          "columnIds": [
+            "436b8633-e2a7-4d39-acdd-7821be91e9f0"
+          ],
+          "x": 2417.5947,
+          "y": 320.7344,
+          "direction": 4
+        },
+        "meta": {
+          "updateAt": 1727421784334,
+          "createAt": 1727421784334
+        }
+      },
+      "31df363f-8041-4b27-b8a9-99f60751ce0a": {
+        "id": "31df363f-8041-4b27-b8a9-99f60751ce0a",
+        "identification": false,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "2305d8d5-d33a-41fb-93f2-0490c91f086a",
+          "columnIds": [
+            "e95098f5-a922-4519-a654-e5fd2227248d"
+          ],
+          "x": 2417.5947,
+          "y": 472.7344,
+          "direction": 8
+        },
+        "end": {
+          "tableId": "59920f02-6ddf-4350-8298-0a83f032cdaf",
+          "columnIds": [
+            "bbf4530a-c675-4c2e-96c7-72a90f635831"
+          ],
+          "x": 2433.3979,
+          "y": 625.2007,
+          "direction": 4
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "be2ca3e8-d567-4dc9-a4c9-15fdb85babd9": {
+        "id": "be2ca3e8-d567-4dc9-a4c9-15fdb85babd9",
+        "identification": false,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "95692296-4add-431f-864d-7f9329fc5545",
+          "columnIds": [
+            "231fd7b3-ad83-4ba7-929f-dbe26ae78a0a"
+          ],
+          "x": 2220,
+          "y": 88,
+          "direction": 1
+        },
+        "end": {
+          "tableId": "b174d75a-f37f-4eb6-801b-b30db90f2089",
+          "columnIds": [
+            "e9d95bd5-2639-47b5-84fc-ff1380c0d3f6"
+          ],
+          "x": 1853.401,
+          "y": 411.3333,
+          "direction": 2
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "e9cf0dc9-4c3b-43ca-a1a0-4ab85d08799c": {
+        "id": "e9cf0dc9-4c3b-43ca-a1a0-4ab85d08799c",
+        "identification": true,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "731176bc-82a0-42f3-899d-66f41ca18f95",
+          "columnIds": [
+            "dd71b156-59a0-48c5-9a52-220f94635135"
+          ],
+          "x": 211.8113,
+          "y": 1182.532,
+          "direction": 4
+        },
+        "end": {
+          "tableId": "f10daee4-2a0f-4817-b4f9-0e76c90d2ba6",
+          "columnIds": [
+            "5ca941c1-66e7-49f4-a83f-30861d758709"
+          ],
+          "x": 212.3874,
+          "y": 1071.9778999999999,
+          "direction": 8
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "92008277-32dd-4c8e-9e2d-a1c3937bb665": {
+        "id": "92008277-32dd-4c8e-9e2d-a1c3937bb665",
+        "identification": true,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "731176bc-82a0-42f3-899d-66f41ca18f95",
+          "columnIds": [
+            "dd71b156-59a0-48c5-9a52-220f94635135"
+          ],
+          "x": 211.8113,
+          "y": 1310.532,
+          "direction": 8
+        },
+        "end": {
+          "tableId": "cf845ad0-4b1e-4541-8088-9ec1ffda86a7",
+          "columnIds": [
+            "8e39d993-8ef9-4c4e-a314-c93eb4f18dd7"
+          ],
+          "x": 218.9664,
+          "y": 1426.178,
+          "direction": 4
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "73bb5ecb-91ed-4638-80cc-792c21216ac6": {
+        "id": "73bb5ecb-91ed-4638-80cc-792c21216ac6",
+        "identification": false,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "731176bc-82a0-42f3-899d-66f41ca18f95",
+          "columnIds": [
+            "dd71b156-59a0-48c5-9a52-220f94635135"
+          ],
+          "x": 422.3113,
+          "y": 1246.532,
+          "direction": 2
+        },
+        "end": {
+          "tableId": "01ed85f8-edc2-4aa8-862f-2f3005e6373a",
+          "columnIds": [
+            "1d0ee4c7-1684-46ea-aab1-174565d45bbc"
+          ],
+          "x": 599.6905,
+          "y": 1781.9572,
+          "direction": 1
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "081804a9-442c-4c3d-b344-df6c6e254413": {
+        "id": "081804a9-442c-4c3d-b344-df6c6e254413",
+        "identification": true,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "b174d75a-f37f-4eb6-801b-b30db90f2089",
+          "columnIds": [
+            "2f08ae55-3281-489f-90e5-a68110a2ea89"
+          ],
+          "x": 1515.901,
+          "y": 597.3333,
+          "direction": 8
+        },
+        "end": {
+          "tableId": "37fbd58c-87fe-4e87-bb76-ca1f7c4f71da",
+          "columnIds": [
+            "80cecc91-6a9e-4f54-a5dd-f063aa1bd2b9"
+          ],
+          "x": 1508.8346,
+          "y": 1232.2869,
+          "direction": 4
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "69ee0e53-36e3-4a99-90f2-c9895c4426b6": {
+        "id": "69ee0e53-36e3-4a99-90f2-c9895c4426b6",
+        "identification": false,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "752f173f-9f1a-4d01-bb9f-f6c01d671ade",
+          "columnIds": [
+            "c9e3cba8-e619-44d4-85cf-a9f7e21ea581"
+          ],
+          "x": 777.7208,
+          "y": 1567.7996,
+          "direction": 8
+        },
+        "end": {
+          "tableId": "01ed85f8-edc2-4aa8-862f-2f3005e6373a",
+          "columnIds": [
+            "01b051a4-2048-4e6c-9c08-434518cb62bf"
+          ],
+          "x": 782.6905,
+          "y": 1681.9572,
+          "direction": 4
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "82c92282-ca3b-4f1f-b118-90711ea088e8": {
+        "id": "82c92282-ca3b-4f1f-b118-90711ea088e8",
+        "identification": true,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "752f173f-9f1a-4d01-bb9f-f6c01d671ade",
+          "columnIds": [
+            "c9e3cba8-e619-44d4-85cf-a9f7e21ea581"
+          ],
+          "x": 585.2208,
+          "y": 1491.7996,
+          "direction": 1
+        },
+        "end": {
+          "tableId": "cf845ad0-4b1e-4541-8088-9ec1ffda86a7",
+          "columnIds": [
+            "399c725b-e104-4c14-8d9b-d7f720cfcac4"
+          ],
+          "x": 401.4664,
+          "y": 1490.178,
+          "direction": 2
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "17374019-9611-4e56-8964-df1b7ed9801f": {
+        "id": "17374019-9611-4e56-8964-df1b7ed9801f",
+        "identification": false,
+        "relationshipType": 8,
+        "startRelationshipType": 1,
+        "start": {
+          "tableId": "752f173f-9f1a-4d01-bb9f-f6c01d671ade",
+          "columnIds": [
+            "c9e3cba8-e619-44d4-85cf-a9f7e21ea581"
+          ],
+          "x": 970.2208,
+          "y": 1491.7996,
+          "direction": 2
+        },
+        "end": {
+          "tableId": "37fbd58c-87fe-4e87-bb76-ca1f7c4f71da",
+          "columnIds": [
+            "a7a7ff02-d249-457c-b566-772b3b66ff99"
+          ],
+          "x": 1312.3346,
+          "y": 1356.2869000000003,
+          "direction": 1
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "e976cd7a-fbb6-427e-a7dd-a2a1ddeaeba9": {
+        "id": "e976cd7a-fbb6-427e-a7dd-a2a1ddeaeba9",
+        "identification": false,
+        "relationshipType": 8,
+        "startRelationshipType": 1,
+        "start": {
+          "tableId": "01ed85f8-edc2-4aa8-862f-2f3005e6373a",
+          "columnIds": [
+            "94f811c6-e4cf-4454-af98-8a704802fa2a"
+          ],
+          "x": 965.6905,
+          "y": 1781.9572,
+          "direction": 2
+        },
+        "end": {
+          "tableId": "37fbd58c-87fe-4e87-bb76-ca1f7c4f71da",
+          "columnIds": [
+            "0992065e-d319-456b-8fbd-203a1889d60a"
+          ],
+          "x": 1312.3346,
+          "y": 1438.953566666667,
+          "direction": 1
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "32bfcb04-787c-41f9-a5f6-2e7b0fd3cea5": {
+        "id": "32bfcb04-787c-41f9-a5f6-2e7b0fd3cea5",
+        "identification": false,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "c41d6309-7fd4-41e4-a51b-4d9e5160ec78",
+          "columnIds": [
+            "69c0c9b6-6e6a-459c-b194-ad04fd00e341"
+          ],
+          "x": 1472.0883,
+          "y": 919.7355,
+          "direction": 1
+        },
+        "end": {
+          "tableId": "b4378f87-138b-4db6-b933-4b57dd221262",
+          "columnIds": [
+            "c833870d-7f5e-43ce-ab86-fddd3bcaf038"
+          ],
+          "x": 1270.0991,
+          "y": 540.5442,
+          "direction": 2
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "1ebdb333-4e58-4ab8-987a-15466c9dc93b": {
+        "id": "1ebdb333-4e58-4ab8-987a-15466c9dc93b",
+        "identification": true,
+        "relationshipType": 8,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "95692296-4add-431f-864d-7f9329fc5545",
+          "columnIds": [
+            "231fd7b3-ad83-4ba7-929f-dbe26ae78a0a"
+          ],
+          "x": 2611,
+          "y": 88,
+          "direction": 2
+        },
+        "end": {
+          "tableId": "46b1080f-fa84-4212-90ae-44cce43fdd9f",
+          "columnIds": [
+            "1f4f4556-fb72-4a48-8c62-0bfc6ba50454"
+          ],
+          "x": 2829,
+          "y": 83.2,
+          "direction": 1
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "886b3892-619d-4ef7-8c54-371e6ced25ff": {
+        "id": "886b3892-619d-4ef7-8c54-371e6ced25ff",
+        "identification": true,
+        "relationshipType": 8,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "2305d8d5-d33a-41fb-93f2-0490c91f086a",
+          "columnIds": [
+            "e95098f5-a922-4519-a654-e5fd2227248d"
+          ],
+          "x": 2610.0947,
+          "y": 396.7344,
+          "direction": 2
+        },
+        "end": {
+          "tableId": "264e4bbb-2ad0-4bdf-8206-374df85ec73e",
+          "columnIds": [
+            "ca55a048-b5c7-4302-9db8-ee938c60e062"
+          ],
+          "x": 2835,
+          "y": 392.6,
+          "direction": 1
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "881e8416-c958-4ad1-903d-a0d5c2da89dd": {
+        "id": "881e8416-c958-4ad1-903d-a0d5c2da89dd",
+        "identification": false,
+        "relationshipType": 8,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "59920f02-6ddf-4350-8298-0a83f032cdaf",
+          "columnIds": [
+            "9e692daa-0316-407e-a570-f0ecae850479"
+          ],
+          "x": 2815.1479,
+          "y": 749.2007,
+          "direction": 2
+        },
+        "end": {
+          "tableId": "264e4bbb-2ad0-4bdf-8206-374df85ec73e",
+          "columnIds": [
+            "557c46a5-9160-4d51-87f7-ac1aa0c77c36"
+          ],
+          "x": 2835,
+          "y": 444.6,
+          "direction": 1
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "1158aa4c-89ee-40b8-83a2-9e4309f650fe": {
+        "id": "1158aa4c-89ee-40b8-83a2-9e4309f650fe",
+        "identification": false,
+        "relationshipType": 8,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "59920f02-6ddf-4350-8298-0a83f032cdaf",
+          "columnIds": [
+            "9e692daa-0316-407e-a570-f0ecae850479"
+          ],
+          "x": 2687.8979,
+          "y": 625.2007,
+          "direction": 4
+        },
+        "end": {
+          "tableId": "46b1080f-fa84-4212-90ae-44cce43fdd9f",
+          "columnIds": [
+            "bffbee63-be48-4f8e-a588-a475b936d35a"
+          ],
+          "x": 2829,
+          "y": 135.2,
+          "direction": 1
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "c0ab6168-f611-4c2a-af6c-ad28db006e83": {
+        "id": "c0ab6168-f611-4c2a-af6c-ad28db006e83",
+        "identification": false,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "b174d75a-f37f-4eb6-801b-b30db90f2089",
+          "columnIds": [
+            "2f08ae55-3281-489f-90e5-a68110a2ea89"
+          ],
+          "x": 1448.401,
+          "y": 566.3333,
+          "direction": 1
+        },
+        "end": {
+          "tableId": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+          "columnIds": [
+            "25b421ab-08dd-4688-953f-ad237b93fba5"
+          ],
+          "x": 1009.2,
+          "y": 860,
+          "direction": 2
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "b36c32d3-a86e-471d-a865-242456f8460a": {
+        "id": "b36c32d3-a86e-471d-a865-242456f8460a",
+        "identification": true,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+          "columnIds": [
+            "923e5c73-5b5f-47ff-a2e4-c1b387ba6c38"
+          ],
+          "x": 610.2,
+          "y": 1052.4,
+          "direction": 1
+        },
+        "end": {
+          "tableId": "f10daee4-2a0f-4817-b4f9-0e76c90d2ba6",
+          "columnIds": [
+            "fe2042fc-7534-4e55-a3aa-607d02db940b"
+          ],
+          "x": 404.8874,
+          "y": 959.9779,
+          "direction": 2
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "51b3f857-64fb-4c7c-8046-ce037a3530e9": {
+        "id": "51b3f857-64fb-4c7c-8046-ce037a3530e9",
+        "identification": true,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+          "columnIds": [
+            "923e5c73-5b5f-47ff-a2e4-c1b387ba6c38"
+          ],
+          "x": 1009.2,
+          "y": 1096.8000000000002,
+          "direction": 2
+        },
+        "end": {
+          "tableId": "37fbd58c-87fe-4e87-bb76-ca1f7c4f71da",
+          "columnIds": [
+            "296ad5ae-f8e1-4b5f-9231-07fb2c76533a"
+          ],
+          "x": 1312.3346,
+          "y": 1273.6202333333335,
+          "direction": 1
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "34f69c23-2874-4bc5-9808-d75810c95f5c": {
+        "id": "34f69c23-2874-4bc5-9808-d75810c95f5c",
+        "identification": false,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+          "columnIds": [
+            "923e5c73-5b5f-47ff-a2e4-c1b387ba6c38"
+          ],
+          "x": 809.7,
+          "y": 1126.4,
+          "direction": 8
+        },
+        "end": {
+          "tableId": "752f173f-9f1a-4d01-bb9f-f6c01d671ade",
+          "columnIds": [
+            "e7135f51-1f0f-4e45-be98-3d3dabd85bb1"
+          ],
+          "x": 777.7208,
+          "y": 1415.7996,
+          "direction": 4
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "dd96d74a-49ae-4ba4-8070-269ae8529e3e": {
+        "id": "dd96d74a-49ae-4ba4-8070-269ae8529e3e",
+        "identification": false,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "eecd97f6-3ca5-463c-ba75-b08b386f3d86",
+          "columnIds": [
+            "90144e0a-4b47-4d24-9120-3c8cf4d0d20a"
+          ],
+          "x": 1153.3334,
+          "y": 99.00030000000001,
+          "direction": 2
+        },
+        "end": {
+          "tableId": "b174d75a-f37f-4eb6-801b-b30db90f2089",
+          "columnIds": [
+            "0a78d060-725d-4334-aa82-200d9064921b"
+          ],
+          "x": 1448.401,
+          "y": 380.3333,
+          "direction": 1
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "16951daa-cd89-493a-86e6-a8f072c44219": {
+        "id": "16951daa-cd89-493a-86e6-a8f072c44219",
+        "identification": false,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "eecd97f6-3ca5-463c-ba75-b08b386f3d86",
+          "columnIds": [
+            "90144e0a-4b47-4d24-9120-3c8cf4d0d20a"
+          ],
+          "x": 787.3334,
+          "y": 99.00030000000001,
+          "direction": 1
+        },
+        "end": {
+          "tableId": "4d776a3e-0f89-44ee-89c7-24ed482f6d33",
+          "columnIds": [
+            "dc7e93a4-605b-4819-a572-64f617252ad7"
+          ],
+          "x": 661.9439,
+          "y": 243.5105,
+          "direction": 4
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "60e448ed-59a8-4b43-8250-2da23405144d": {
+        "id": "60e448ed-59a8-4b43-8250-2da23405144d",
+        "identification": true,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "b174d75a-f37f-4eb6-801b-b30db90f2089",
+          "columnIds": [
+            "2f08ae55-3281-489f-90e5-a68110a2ea89"
+          ],
+          "x": 1650.901,
+          "y": 349.3333,
+          "direction": 4
+        },
+        "end": {
+          "tableId": "6944cd56-0f15-4e44-9359-fceef1eb73d9",
+          "columnIds": [
+            "a8018f55-3ef1-460c-bc9c-33ed15442d40"
+          ],
+          "x": 1653.8354,
+          "y": 176,
+          "direction": 8
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "bbd0f645-f2f9-4833-8222-14cd7011fc7d": {
+        "id": "bbd0f645-f2f9-4833-8222-14cd7011fc7d",
+        "identification": true,
+        "relationshipType": 8,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+          "columnIds": [
+            "923e5c73-5b5f-47ff-a2e4-c1b387ba6c38"
+          ],
+          "x": 610.2,
+          "y": 904.4,
+          "direction": 1
+        },
+        "end": {
+          "tableId": "b9337cc9-8a22-4b28-a381-21d4d4599769",
+          "columnIds": [
+            "07bc755c-0f9f-41ad-aa8f-c275043a5d91"
+          ],
+          "x": 372.0368,
+          "y": 675.3681,
+          "direction": 2
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "3abec2a0-9aec-4348-b80f-c510fcd15486": {
+        "id": "3abec2a0-9aec-4348-b80f-c510fcd15486",
+        "identification": true,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "b9337cc9-8a22-4b28-a381-21d4d4599769",
+          "columnIds": [
+            "07bc755c-0f9f-41ad-aa8f-c275043a5d91"
+          ],
+          "x": 189.5368,
+          "y": 597.3681,
+          "direction": 4
+        },
+        "end": {
+          "tableId": "0fb075eb-b122-4d79-876d-9a9f4192b917",
+          "columnIds": [
+            "33613782-5d0e-480d-b276-b24865ef74b9"
+          ],
+          "x": 187.0711,
+          "y": 363.6884,
+          "direction": 8
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "ec717e39-5f15-4293-81b8-51f61f06e492": {
+        "id": "ec717e39-5f15-4293-81b8-51f61f06e492",
+        "identification": false,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "b4378f87-138b-4db6-b933-4b57dd221262",
+          "columnIds": [
+            "462ae32f-1b70-4e22-9166-058062452ba8"
+          ],
+          "x": 863.0991,
+          "y": 540.5442,
+          "direction": 1
+        },
+        "end": {
+          "tableId": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+          "columnIds": [
+            "51d71ef2-9fe0-4cd3-b8b2-6531cfb30046"
+          ],
+          "x": 809.7,
+          "y": 830.4,
+          "direction": 4
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "86866d9f-a41d-4779-9067-8bea1c28997e": {
+        "id": "86866d9f-a41d-4779-9067-8bea1c28997e",
+        "identification": false,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "c41d6309-7fd4-41e4-a51b-4d9e5160ec78",
+          "columnIds": [
+            "69c0c9b6-6e6a-459c-b194-ad04fd00e341"
+          ],
+          "x": 1472.0883,
+          "y": 975.7355,
+          "direction": 1
+        },
+        "end": {
+          "tableId": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+          "columnIds": [
+            "6bbdf763-8bc0-4b08-94f1-b3f235e61a7c"
+          ],
+          "x": 1009.2,
+          "y": 919.2,
+          "direction": 2
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "d4b3f324-5d41-43bb-8157-f4bfb102429d": {
+        "id": "d4b3f324-5d41-43bb-8157-f4bfb102429d",
+        "identification": false,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "c41d6309-7fd4-41e4-a51b-4d9e5160ec78",
+          "columnIds": [
+            "69c0c9b6-6e6a-459c-b194-ad04fd00e341"
+          ],
+          "x": 1472.0883,
+          "y": 1031.7355,
+          "direction": 1
+        },
+        "end": {
+          "tableId": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+          "columnIds": [
+            "cc292168-e67a-463f-83ab-9f47b0e6661b"
+          ],
+          "x": 1009.2,
+          "y": 978.4000000000001,
+          "direction": 2
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "3e5f896d-830a-46cd-bc86-e91caffaa00d": {
+        "id": "3e5f896d-830a-46cd-bc86-e91caffaa00d",
+        "identification": false,
+        "relationshipType": 16,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "c41d6309-7fd4-41e4-a51b-4d9e5160ec78",
+          "columnIds": [
+            "69c0c9b6-6e6a-459c-b194-ad04fd00e341"
+          ],
+          "x": 1472.0883,
+          "y": 1087.7355,
+          "direction": 1
+        },
+        "end": {
+          "tableId": "ff5d1ead-5f88-4007-bfdd-a4c76b0891b3",
+          "columnIds": [
+            "4db36bae-2531-40e7-9acf-9c3ecb4bff66"
+          ],
+          "x": 1009.2,
+          "y": 1037.6000000000001,
+          "direction": 2
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "757ce348-eceb-4104-bf91-f9df00402984": {
+        "id": "757ce348-eceb-4104-bf91-f9df00402984",
+        "identification": false,
+        "relationshipType": 8,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "b174d75a-f37f-4eb6-801b-b30db90f2089",
+          "columnIds": [
+            "2f08ae55-3281-489f-90e5-a68110a2ea89"
+          ],
+          "x": 1448.401,
+          "y": 442.3333,
+          "direction": 1
+        },
+        "end": {
+          "tableId": "4d776a3e-0f89-44ee-89c7-24ed482f6d33",
+          "columnIds": [
+            "6b72d151-a91b-41bc-a44d-4e33c9fa6455"
+          ],
+          "x": 911.4439,
+          "y": 355.5105,
+          "direction": 2
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "f86ac47d-d204-486c-8b3d-fbfd1606efc8": {
+        "id": "f86ac47d-d204-486c-8b3d-fbfd1606efc8",
+        "identification": false,
+        "relationshipType": 8,
+        "startRelationshipType": 2,
+        "start": {
+          "tableId": "b174d75a-f37f-4eb6-801b-b30db90f2089",
+          "columnIds": [
+            "2f08ae55-3281-489f-90e5-a68110a2ea89"
+          ],
+          "x": 1448.401,
+          "y": 504.3333,
+          "direction": 1
+        },
+        "end": {
+          "tableId": "b9337cc9-8a22-4b28-a381-21d4d4599769",
+          "columnIds": [
+            "3b557f0a-6bcc-491f-999e-776c7aa5f52c"
+          ],
+          "x": 372.0368,
+          "y": 623.3681,
+          "direction": 2
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      },
+      "ace086e9-35f3-49e7-b0f0-194bb0d6c7b6": {
+        "id": "ace086e9-35f3-49e7-b0f0-194bb0d6c7b6",
+        "identification": false,
+        "relationshipType": 8,
+        "startRelationshipType": 1,
+        "start": {
+          "tableId": "c41d6309-7fd4-41e4-a51b-4d9e5160ec78",
+          "columnIds": [
+            "69c0c9b6-6e6a-459c-b194-ad04fd00e341"
+          ],
+          "x": 1817.0883,
+          "y": 891.7355,
+          "direction": 4
+        },
+        "end": {
+          "tableId": "c41d6309-7fd4-41e4-a51b-4d9e5160ec78",
+          "columnIds": [
+            "ae7fea62-50a5-4cbe-a527-a7d2156c17cf"
+          ],
+          "x": 1886.0883,
+          "y": 947.7355,
+          "direction": 2
+        },
+        "meta": {
+          "updateAt": 1727421784335,
+          "createAt": 1727421784335
+        }
+      }
+    },
+    "indexEntities": {},
+    "indexColumnEntities": {},
+    "memoEntities": {}
+  }
+}

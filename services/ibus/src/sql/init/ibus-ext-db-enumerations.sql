@@ -1,0 +1,3 @@
+create type setting as enum ('all_servers_are_unavailable_for_updates', 'priority_update_anti_cheat_control_period',
+'priority_update_anti_cheat_reactivation_limit_per_period', 'priority_update_eligible_period', 'heartbeat_absence_time_limit', 'backoff_timeout_start_value', 'backoff_timeout_max_value', 'backoff_timeout_multiplier', 'update_history_error_storage_period', 'update_history_task_storage_period',
+'update_history_stage_storage_period', 'update_history_step_storage_period');
