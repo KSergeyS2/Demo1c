@@ -51,7 +51,7 @@ create or replace view public.infobases_subscriptions_view as
 		ib.id as infobase_id,
 		ib.name as infobase_name,
 		ib.error_count as update_error_count,
-		ib.external_id as infobase_external_id,
+		ib.external_id::varchar(36) as infobase_external_id,
 		srv_app.name as application_server,
 		srv_db.name as database_server,
 		conf.name as configuration_name,
@@ -88,13 +88,13 @@ create or replace view public.agents_view as
 		inner join public.agent_groups as ag on ag.id = agents.agent_group;
 
 create or replace view public.configurations_view as
-	-- TODO: add vendor
 	select 
 		conf.id as configuration_id, 
 		conf.name as configuration_name,
 		conf.is_available as configuration_is_available,
 		conf.update_priority as configuration_update_priority,
 		conf.internal_name as configuration_internal_name,
+		conf.vendor as configuration_vendor,
 		ver.id as version_id,
 		ver.branch as branch_id,
 		ver.release as release,
@@ -200,7 +200,7 @@ create or replace view public.infobases_subscriptions_latest_releases_view as
 		ib.id as infobase_id,
 		ib.name as infobase_name,
 		ib.error_count as update_error_count,
-		ib.external_id as infobase_external_id,
+		ib.external_id::varchar(36) as infobase_external_id,
 		srv_app.name as application_server,
 		srv_db.name as database_server,
 		conf.name as configuration_name,
@@ -256,5 +256,5 @@ create or replace view public.server_groups_view as
 		inner join public.server_types as gt on gt.id = sg.group_type;
 
 create or replace view public.namespaces_view as
-	select id, number, comment 
+	select id, number, comment, exclude_from_ns_matching 
 	from public.namespaces;

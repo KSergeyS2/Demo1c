@@ -7,10 +7,10 @@ create or replace function public.get_application_version()
 	as $body$
 		begin
 			return jsonb_pretty(jsonb_build_object(
-				'version_string', '1.0.7.2',
+				'version_string', '1.0.8.2',
 				'release', 1,
 				'subrelease', 0,
-				'version', 7,
+				'version', 8,
 				'build', 2
 			));
 		end;
@@ -1050,10 +1050,11 @@ create or replace function public.subscribe_with_site_id(
 			infobase_found boolean;
 			app_srv_ns_id int;
 			db_srv_ns_id int;
+			app_srv_ns_exclude_matching boolean;
+			db_srv_ns_exclude_matching boolean;
 		begin
 			in_app_srv = lower(in_app_srv);
 			in_db_srv = lower(in_db_srv);
-			in_external_id = lower(in_external_id);
 
 			select id, client into ib_id, client_id from public.infobases where name = in_ib_name;
 			if found then
@@ -1109,13 +1110,14 @@ create or replace function public.subscribe_with_site_id(
 					end if;
 				end if;
 
-				-- find configuration by version
+				-- find configuration version and by vendor
 				if conf_id is null then
 					create temp table found_configurations_by_ver
 					on commit drop
 					as 
 					select 
-						list.id 
+						list.id,
+						list.vendor
 					from 
 						conf_list as list 
 						inner join public.configurations as conf 
@@ -1133,6 +1135,16 @@ create or replace function public.subscribe_with_site_id(
 					select count(*) into conf_count from found_configurations_by_ver;
 					if conf_count = 1 then
 						select id into strict conf_id from found_configurations_by_ver;
+					elseif (conf_count > 1 and in_vendor is not null) then
+						create temp table found_configurations_by_ver_and_vendor
+						on commit drop
+						as 
+						select id from found_configurations_by_ver where vendor = in_vendor;
+
+						select count(*) into conf_count from found_configurations_by_ver_and_vendor;
+						if conf_count = 1 then
+							select id into strict conf_id from found_configurations_by_ver_and_vendor;
+						end if;
 					end if;
 				end if;
 			else
@@ -1174,8 +1186,8 @@ create or replace function public.subscribe_with_site_id(
 
 			-- app server 
 			srv_type = server_type('application_server');
-			select s.id, ns.id
-			into app_srv_id, app_srv_ns_id
+			select s.id, ns.id, ns.exclude_from_ns_matching
+			into app_srv_id, app_srv_ns_id, app_srv_ns_exclude_matching
 			from public.servers as s
 				inner join public.server_groups as g
 					on s.server_group = g.id
@@ -1194,8 +1206,8 @@ create or replace function public.subscribe_with_site_id(
 
 			-- db server 
 			srv_type = server_type('database_server');
-			select s.id, ns.id
-			into db_srv_id, db_srv_ns_id
+			select s.id, ns.id, ns.exclude_from_ns_matching
+			into db_srv_id, db_srv_ns_id, db_srv_ns_exclude_matching
 			from public.servers as s
 				inner join public.server_groups as g
 					on s.server_group = g.id
@@ -1212,7 +1224,8 @@ create or replace function public.subscribe_with_site_id(
 					'result', null));
 			end if;
 
-			if app_srv_ns_id <> db_srv_ns_id then
+			if (app_srv_ns_exclude_matching <> true and db_srv_ns_exclude_matching <> true 
+				and app_srv_ns_id <> db_srv_ns_id) then
 				return jsonb_pretty(jsonb_build_object(
 					'code', 2200, -- НекорректныйЗапрос
 					'details', 'Application server and database server must be in the same namespace',
@@ -1224,7 +1237,7 @@ create or replace function public.subscribe_with_site_id(
 				insert into public.infobases (
 						id, client, name, configuration, version, application_server, database_server, error_count, external_id) 
 					values (
-						default, client_id, in_ib_name, conf_id, version_id, app_srv_id, db_srv_id, default, in_external_id) 
+						default, client_id, in_ib_name, conf_id, version_id, app_srv_id, db_srv_id, default, in_external_id::uuid) 
 					returning id into ib_id;
 			else
 				update public.infobases 
@@ -1901,6 +1914,10 @@ create or replace function public.update_infobase_app_db_server(
 			old_app_srv_ns_id int;
 			new_db_srv_ns_id int;
 			old_db_srv_ns_id int;
+			new_app_srv_ns_exclude_matching boolean;
+			old_app_srv_ns_exclude_matching boolean;
+			new_db_srv_ns_exclude_matching boolean;
+			old_db_srv_ns_exclude_matching boolean;
 		begin
 			in_new_app_server_name = lower(in_new_app_server_name);
 			in_new_db_server_name = lower(in_new_db_server_name);
@@ -1916,8 +1933,8 @@ create or replace function public.update_infobase_app_db_server(
 			db_srv_type = server_type('database_server');
 
 			if in_new_app_server_name is not null then 
-				select s.id, ns.id
-				into app_srv_id, new_app_srv_ns_id
+				select s.id, ns.id, ns.exclude_from_ns_matching
+				into app_srv_id, new_app_srv_ns_id, new_app_srv_ns_exclude_matching
 				from public.servers as s
 					inner join public.server_groups as g on s.server_group = g.id and s.server_type = app_srv_type
 					inner join public.namespaces as ns on g.namespace = ns.id
@@ -1933,8 +1950,8 @@ create or replace function public.update_infobase_app_db_server(
 			end if;
 
 			if in_new_db_server_name is not null then 
-				select s.id, ns.id
-				into db_srv_id, new_db_srv_ns_id
+				select s.id, ns.id, ns.exclude_from_ns_matching
+				into db_srv_id, new_db_srv_ns_id, new_db_srv_ns_exclude_matching
 				from public.servers as s
 					inner join public.server_groups as g on s.server_group = g.id and s.server_type = db_srv_type
 					inner join public.namespaces as ns on g.namespace = ns.id 
@@ -1950,8 +1967,8 @@ create or replace function public.update_infobase_app_db_server(
 			end if;
 
 			if in_new_app_server_name is null or in_new_db_server_name is null then
-				select appns.id, dbns.id
-				into old_app_srv_ns_id, old_db_srv_ns_id
+				select appns.id, dbns.id, appns.exclude_from_ns_matching, dbns.exclude_from_ns_matching
+				into old_app_srv_ns_id, old_db_srv_ns_id, old_app_srv_ns_exclude_matching, old_db_srv_ns_exclude_matching
 				from public.infobases as ib
 					inner join public.servers as apps on ib.application_server = apps.id
 					inner join public.servers as dbs on ib.database_server = dbs.id
@@ -1963,7 +1980,8 @@ create or replace function public.update_infobase_app_db_server(
 			end if;
 
 			if in_new_app_server_name is not null and in_new_db_server_name is not null then
-				if new_app_srv_ns_id <> new_db_srv_ns_id then
+				if (new_app_srv_ns_exclude_matching <> true and new_db_srv_ns_exclude_matching <> true 
+					and new_app_srv_ns_id <> new_db_srv_ns_id) then
 					return jsonb_pretty(jsonb_build_object(
 						'code', 2200, -- НекорректныйЗапрос
 						'details', 'The application server and the database server of an infobase must be in the same namespace',
@@ -1975,7 +1993,8 @@ create or replace function public.update_infobase_app_db_server(
 				set application_server = app_srv_id, database_server = db_srv_id 
 				where name = in_infobase_name;
 			elseif in_new_app_server_name is not null then
-				if new_app_srv_ns_id <> old_db_srv_ns_id then
+				if (new_app_srv_ns_exclude_matching <> true and old_db_srv_ns_exclude_matching <> true 
+					and new_app_srv_ns_id <> old_db_srv_ns_id) then
 					return jsonb_pretty(jsonb_build_object(
 						'code', 2200, -- НекорректныйЗапрос
 						'details', 'The application server and the database server of an infobase must be in the same namespace',
@@ -1985,7 +2004,8 @@ create or replace function public.update_infobase_app_db_server(
 
 				update public.infobases set application_server = app_srv_id where name = in_infobase_name; 
 			elseif in_new_db_server_name is not null then
-				if new_db_srv_ns_id <> old_app_srv_ns_id then
+				if (new_db_srv_ns_exclude_matching <> true and old_app_srv_ns_exclude_matching <> true 
+					and new_db_srv_ns_id <> old_app_srv_ns_id) then
 					return jsonb_pretty(jsonb_build_object(
 						'code', 2200, -- НекорректныйЗапрос
 						'details', 'The application server and the database server of an infobase must be in the same namespace',
@@ -2595,7 +2615,8 @@ create or replace function public.delete_server_group(
 
 create or replace function public.create_namespace(
 		in_number int, 
-		in_comment text = null)
+		in_comment text = null,
+		in_exclude_from_ns_matching boolean = false)
 	returns text
 	language 'plpgsql'
 	as $body$
@@ -2604,7 +2625,8 @@ create or replace function public.create_namespace(
 			exception_sql_state text;
 			empty_array varchar[] = '{}';
 		begin
-			insert into public.namespaces (id, number, comment) values (default, in_number, in_comment);
+			insert into public.namespaces (id, number, comment, exclude_from_ns_matching) 
+			values (default, in_number, in_comment, in_exclude_from_ns_matching);
 
 			return jsonb_pretty(jsonb_build_object(
 				'code', 4300, --УспешноВыполнено
@@ -2626,7 +2648,8 @@ create or replace function public.create_namespace(
 create or replace function public.update_namespace(
 		in_namespace_id int, 
 		in_number int, 
-		in_comment text = null)
+		in_comment text = null,
+		in_exclude_from_ns_matching boolean = false)
 	returns text
 	language 'plpgsql'
 	as $body$
@@ -2636,7 +2659,8 @@ create or replace function public.update_namespace(
 			empty_array varchar[] = '{}';
 			row_count int;
 		begin
-			update public.namespaces set number = in_number, comment = in_comment where id = in_namespace_id;
+			update public.namespaces set number = in_number, comment = in_comment, 
+				exclude_from_ns_matching = in_exclude_from_ns_matching where id = in_namespace_id;
 			get diagnostics row_count = row_count;
 
 			if row_count = 0 then

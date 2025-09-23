@@ -96,7 +96,7 @@ create table infobases
 	application_server		int				not null,
 	database_server			int				not null,
 	error_count				int				not null default 0,
-	external_id				varchar(100)	default null,
+	external_id				uuid,
 	backoff_till			timestamp		default null,
 	backoff_next_increment	interval		default null,
 	primary key (id)
@@ -302,6 +302,7 @@ create table namespaces
 	id 			int 	generated always as identity,
 	number 		int 	not null,
 	comment 	text 	null,
+	exclude_from_ns_matching boolean not null default false,
 	primary key (id)
 );
 create unique index on public.namespaces using btree (number);
