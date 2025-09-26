@@ -1456,7 +1456,8 @@ create or replace function public.unsubscribe(
 		begin
 			update public.subscriptions as sub set is_active = false, updated = current_timestamp 
 			from public.infobases as ib where sub.infobase = ib.id and ib.external_id = in_external_id 
-			returning * into modified_subscription;
+			returning sub.id, sub.client, sub.infobase, sub.created, sub.updated, sub.is_active, in_external_id as ib_id 
+				into modified_subscription;
 
 			if not found then
 			return jsonb_pretty(jsonb_build_object(
