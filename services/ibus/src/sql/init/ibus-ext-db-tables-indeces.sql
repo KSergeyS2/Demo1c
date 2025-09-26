@@ -169,7 +169,7 @@ create table subscriptions
 	created						timestamp with time zone	not null,
 	updated						timestamp with time zone	not null,
 	priority_update_ban_till	timestamp with time zone, 
-	site_id						int							not null,
+	site_id						int							null,
 	primary key (id)
 );
 create index on public.subscriptions using btree (client);

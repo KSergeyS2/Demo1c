@@ -7,11 +7,11 @@ create or replace function public.get_application_version()
 	as $body$
 		begin
 			return jsonb_pretty(jsonb_build_object(
-				'version_string', '1.0.8.2',
+				'version_string', '1.0.9.1',
 				'release', 1,
 				'subrelease', 0,
-				'version', 8,
-				'build', 2
+				'version', 9,
+				'build', 1
 			));
 		end;
 	$body$;
@@ -140,6 +140,359 @@ create or replace function public.terminate_failed_task(
 				backoff_next_increment = next_increment where id = in_infobase;
 			update public.tasks set has_failed = true where id = in_task;
 			delete from public.tasks_in_progress where id = in_task;
+		end;
+	$body$;
+
+-- TODO: после полного перехода на API v2 перенести код в функцию public.get_update_history()
+create or replace function public.get_update_history_by_ib_id(
+		in_ib_id int)
+	returns text
+	language 'plpgsql'
+	as $body$
+		declare
+			code smallint;
+			exception_message text;
+			exception_sql_state text;
+			exception_detail text;
+			history_date timestamp = null;
+		begin
+			if in_ib_id is null then
+				code = 2206; -- ВладелецНеСуществует
+				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'Subscription not found', 'result', null));
+			end if;
+
+			create temp table history
+			on commit drop
+			as
+			select 
+				date as timestamp, 
+				task,
+				et.name as event_type,
+				description,
+				current_version,
+				taskev.target_version,
+				stages_planned,
+				null::uuid as stage,
+				null::uuid as step,
+				null::integer as infobase,
+				null::integer as error_code,
+				null as error_description
+			from public.update_history_task_events as taskev
+				inner join public.event_types as et on taskev.event_type = et.id
+				inner join public.tasks as tasks on taskev.task = tasks.id and tasks.infobase = in_ib_id
+			union all
+			select 
+				date, 
+				task, 
+				'Error', 
+				description, 
+				null, 
+				null, 
+				null, 
+				error_stage, 
+				error_step, 
+				errors.infobase, 
+				error_code, 
+				error_description
+			from public.update_history_errors as errors
+			where errors.infobase = in_ib_id
+			order by timestamp asc;
+
+			select timestamp
+			into history_date
+			from history
+			fetch first 1 rows only;
+
+			if history_date is null then
+				code = 4304; -- НеНайденоОК
+				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'No update history', 'result', null));
+			end if;
+			
+			code = 4300; -- УспешноеВыполнение
+			return jsonb_pretty(jsonb_build_object(
+			'code', code, 'details', null, 'result', (select array_agg(history) from history)));
+
+		exception
+			when others then    
+				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
+				return jsonb_pretty(jsonb_build_object(
+					'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
+					'details', null,
+					'inner_error', format('sql_state = %s; exception_message = %s;', 
+						exception_sql_state, exception_message),
+					'result', null));
+		end;
+	$body$;
+
+-- TODO: после полного перехода на API v2 перенести код в функцию public.get_update_history_full()
+create or replace function public.get_update_history_full_by_ib_id(
+		in_ib_id int)
+	returns text
+	language 'plpgsql'
+	as $body$
+		declare
+			code smallint;
+			exception_message text;
+			exception_sql_state text;
+			exception_detail text;
+			history_date timestamp = null;
+		begin
+			if in_ib_id is null then
+				code = 2206; -- ВладелецНеСуществует
+				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'Subscription not found', 'result', null));
+			end if;
+
+			create temp table history
+			on commit drop
+			as
+			select 
+				taskev.date as timestamp, 
+				taskev.task,
+				et.name as event_type,
+				taskev.description,
+				taskev.current_version,
+				taskev.target_version,
+				taskev.stages_planned,
+				null::uuid as stage,
+				null::uuid as step,
+				null::integer as infobase,
+				null::integer as error_code,
+				null as error_description
+			from public.update_history_task_events as taskev
+				inner join public.event_types as et on taskev.event_type = et.id
+				inner join public.tasks as tasks on taskev.task = tasks.id and tasks.infobase = in_ib_id
+			union all
+			select 
+				se.date, 
+				st.task, 
+				et.name, 
+				case 
+					when et.name = 'StageStart' then concat('Запущено обновление на версию ', st.target_version)
+					when et.name = 'StageFinish' then concat('Завершено обновление на версию ', st.target_version)
+				end, 
+				st.current_version, 
+				st.target_version, 
+				null, 
+				se.stage, 
+				null, 
+				null, 
+				null, 
+				null
+			from public.update_history_stages as st
+				left join public.update_history_stage_events as se on st.id = se.stage
+				inner join public.event_types as et on se.event_type = et.id
+				inner join public.tasks as tasks on st.task = tasks.id and tasks.infobase = in_ib_id
+			union all
+			select 
+				se.date,
+				se.task,
+				et.name, 
+				se.description,
+				null,
+				null,
+				null,
+				se.stage,
+				se.id,
+				null,
+				null,
+				null 
+			from public.update_history_step_events as se inner join public.event_types as et on se.event_type = et.id
+				inner join public.tasks as tasks on se.task = tasks.id and tasks.infobase = in_ib_id
+			union all
+			select 
+				errors.date, 
+				errors.task, 
+				'Error', 
+				errors.description, 
+				null, 
+				null, 
+				null, 
+				errors.error_stage, 
+				errors.error_step, 
+				errors.infobase, 
+				errors.error_code, 
+				errors.error_description  
+			from public.update_history_errors as errors
+			where errors.infobase = in_ib_id
+			order by timestamp asc;
+
+			select timestamp
+			into history_date
+			from history
+			fetch first 1 rows only;
+
+			if history_date is null then
+				code = 4304; -- НеНайденоОК
+				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'No update history', 'result', null));
+			end if;
+			
+			code = 4300; -- УспешноеВыполнение
+			return jsonb_pretty(jsonb_build_object(
+				'code', code, 'details', null, 'result', (select array_agg(history) from history)));
+
+		exception
+			when others then    
+				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
+				return jsonb_pretty(jsonb_build_object(
+					'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
+					'details', null,
+					'inner_error', format('sql_state = %s; exception_message = %s;', 
+						exception_sql_state, exception_message),
+					'result', null));
+		end;
+	$body$;
+
+-- TODO: после полного перехода на API v2 перенести код в функцию public.update_infobase_app_db_server()
+create or replace function public.update_infobase_app_db_server_by_ib_id(
+		in_ib_id int = null,
+		in_new_app_server_name varchar(100) = null,
+		in_new_db_server_name varchar(100) = null)
+	returns text
+	language 'plpgsql'
+	as $body$
+		declare
+			exception_message text;
+			exception_sql_state text;
+			app_srv_type int;
+			db_srv_type int;
+			server_id int;
+			app_srv_id int;
+			db_srv_id int;
+			new_app_srv_ns_id int;
+			old_app_srv_ns_id int;
+			new_db_srv_ns_id int;
+			old_db_srv_ns_id int;
+			new_app_srv_ns_exclude_matching boolean;
+			old_app_srv_ns_exclude_matching boolean;
+			new_db_srv_ns_exclude_matching boolean;
+			old_db_srv_ns_exclude_matching boolean;
+		begin
+			if in_ib_id is null then
+				return jsonb_pretty(jsonb_build_object(
+					'code', 2204, -- НеНайденоОшибка
+					'details', 'Can''t find infobase, id is empty',
+					'inner_error', null,
+					'result', null));
+			end if;
+
+			in_new_app_server_name = lower(in_new_app_server_name);
+			in_new_db_server_name = lower(in_new_db_server_name);
+
+			if in_new_app_server_name is null and in_new_db_server_name is null then
+				return jsonb_pretty(jsonb_build_object(
+					'code', 2200, -- НекорректныйЗапрос
+					'details', 'At least one server should be specified',
+					'inner_error', null,
+					'result', null));
+			end if;
+			app_srv_type = server_type('application_server');
+			db_srv_type = server_type('database_server');
+
+			if in_new_app_server_name is not null then 
+				select s.id, ns.id, ns.exclude_from_ns_matching
+				into app_srv_id, new_app_srv_ns_id, new_app_srv_ns_exclude_matching
+				from public.servers as s
+					inner join public.server_groups as g on s.server_group = g.id and s.server_type = app_srv_type
+					inner join public.namespaces as ns on g.namespace = ns.id
+				where s.name = in_new_app_server_name;
+
+				if not found then
+					return jsonb_pretty(jsonb_build_object(
+						'code', 2204, -- НеНайденоОшибка
+						'details', 'Application server not found', 
+						'inner_error', null,
+						'result', null));
+				end if;
+			end if;
+
+			if in_new_db_server_name is not null then 
+				select s.id, ns.id, ns.exclude_from_ns_matching
+				into db_srv_id, new_db_srv_ns_id, new_db_srv_ns_exclude_matching
+				from public.servers as s
+					inner join public.server_groups as g on s.server_group = g.id and s.server_type = db_srv_type
+					inner join public.namespaces as ns on g.namespace = ns.id 
+				where s.name = in_new_db_server_name;
+				
+				if not found then
+					return jsonb_pretty(jsonb_build_object(
+						'code', 2204, -- НеНайденоОшибка
+						'details', 'Database server not found', 
+						'inner_error', null,
+						'result', null));
+				end if;
+			end if;
+
+			if in_new_app_server_name is null or in_new_db_server_name is null then
+				select appns.id, dbns.id, appns.exclude_from_ns_matching, dbns.exclude_from_ns_matching
+				into old_app_srv_ns_id, old_db_srv_ns_id, old_app_srv_ns_exclude_matching, old_db_srv_ns_exclude_matching
+				from public.infobases as ib
+					inner join public.servers as apps on ib.application_server = apps.id
+					inner join public.servers as dbs on ib.database_server = dbs.id
+					inner join public.server_groups as appsg on apps.server_group = appsg.id and apps.server_type = app_srv_type
+					inner join public.namespaces as appns on appsg.namespace = appns.id
+					inner join public.server_groups as dbsg on dbs.server_group = dbsg.id and dbs.server_type = db_srv_type
+					inner join public.namespaces as dbns on dbsg.namespace = dbns.id
+				where ib.id = in_ib_id;
+			end if;
+
+			if in_new_app_server_name is not null and in_new_db_server_name is not null then
+				if (new_app_srv_ns_exclude_matching <> true and new_db_srv_ns_exclude_matching <> true 
+					and new_app_srv_ns_id <> new_db_srv_ns_id) then
+					return jsonb_pretty(jsonb_build_object(
+						'code', 2200, -- НекорректныйЗапрос
+						'details', 'The application server and the database server of an infobase must be in the same namespace',
+						'inner_error', null,
+						'result', null));
+				end if;
+
+				update public.infobases 
+				set application_server = app_srv_id, database_server = db_srv_id 
+				where id = in_ib_id;
+			elseif in_new_app_server_name is not null then
+				if (new_app_srv_ns_exclude_matching <> true and old_db_srv_ns_exclude_matching <> true 
+					and new_app_srv_ns_id <> old_db_srv_ns_id) then
+					return jsonb_pretty(jsonb_build_object(
+						'code', 2200, -- НекорректныйЗапрос
+						'details', 'The application server and the database server of an infobase must be in the same namespace',
+						'inner_error', null,
+						'result', null));
+				end if;
+
+				update public.infobases set application_server = app_srv_id where id = in_ib_id;
+			elseif in_new_db_server_name is not null then
+				if (new_db_srv_ns_exclude_matching <> true and old_app_srv_ns_exclude_matching <> true 
+					and new_db_srv_ns_id <> old_app_srv_ns_id) then
+					return jsonb_pretty(jsonb_build_object(
+						'code', 2200, -- НекорректныйЗапрос
+						'details', 'The application server and the database server of an infobase must be in the same namespace',
+						'inner_error', null,
+						'result', null));
+				end if;
+				update public.infobases set database_server = db_srv_id where id = in_ib_id;
+			end if;
+
+			if not found then
+				return jsonb_pretty(jsonb_build_object(
+					'code', 2204, -- НеНайденоОшибка
+					'details', format('Can''t find infobase id %L', in_ib_id),
+					'inner_error', null,
+					'result', null));
+			end if;
+
+			return jsonb_pretty(jsonb_build_object(
+				'code', 4302, -- Обновлено
+				'details', null, 
+				'inner_error', null,
+				'result', null));
+		exception
+			when others then    
+				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
+				return jsonb_pretty(jsonb_build_object(
+					'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
+					'details', null,
+					'inner_error', format('sql_state = %s; exception_message = %s;', 
+						exception_sql_state, exception_message),
+					'result', null));
 		end;
 	$body$;
 
@@ -749,32 +1102,66 @@ create or replace function public.get_subscriptions(
 	$body$;
 
 create or replace function public.get_update_history(
-	-- Методе не актуален, нужно переписать на основании get_update_history_by_site_id()
-		in ibname varchar)
+		in_external_id uuid)
 	returns text
 	language 'plpgsql'
 	as $body$
+		declare
+			exception_message text;
+			exception_sql_state text;
+			exception_detail text;
+			ib_id int = null;
 		begin
-			return jsonb_pretty(jsonb_build_object(
-				'code', 3170,
-				'details', null, 
-				'inner_error', null,
-				'result', null));
+			select ib.id 
+			into ib_id
+			from public.infobases as ib 
+			inner join public.subscriptions as sub
+				on ib.external_id = in_external_id
+				and ib.id = sub.infobase;
+
+			return public.get_update_history_by_ib_id(ib_id);
+
+		exception
+			when others then    
+				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
+				return jsonb_pretty(jsonb_build_object(
+					'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
+					'details', null,
+					'inner_error', format('sql_state = %s; exception_message = %s;', 
+						exception_sql_state, exception_message),
+					'result', null));
 		end;
 	$body$;
 
 create or replace function public.get_update_history_full(
-	-- Метод не актуален, нужно переписать на основании get_update_history_full_by_site_id()
-		in ibname varchar)
+		in_external_id uuid)
 	returns text
 	language 'plpgsql'
 	as $body$
+		declare
+			exception_message text;
+			exception_sql_state text;
+			exception_detail text;
+			ib_id int = null;
 		begin
-			return jsonb_pretty(jsonb_build_object(
-				'code', 3170,
-				'details', null, 
-				'inner_error', null,
-				'result', null));
+			select ib.id 
+			into ib_id
+			from public.infobases as ib 
+			inner join public.subscriptions as sub
+				on ib.external_id = in_external_id
+				and ib.id = sub.infobase;
+
+			return public.get_update_history_full_by_ib_id(ib_id);
+
+		exception
+			when others then    
+				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
+				return jsonb_pretty(jsonb_build_object(
+					'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
+					'details', null,
+					'inner_error', format('sql_state = %s; exception_message = %s;', 
+						exception_sql_state, exception_message),
+					'result', null));
 		end;
 	$body$;
 
@@ -784,12 +1171,10 @@ create or replace function public.get_update_history_by_site_id(
 	language 'plpgsql'
 	as $body$
 		declare
-			code smallint;
 			exception_message text;
 			exception_sql_state text;
 			exception_detail text;
-			ib_id  int;
-			has_data timestamp = null;
+			ib_id int;
 		begin
 			select ib.id 
 			into ib_id
@@ -798,62 +1183,7 @@ create or replace function public.get_update_history_by_site_id(
 				on sub.infobase = ib.id 
 				and sub.site_id = in_site_id;
 
-			if not found then
-				code = 2206; -- ВладелецНеСуществует
-				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'Subscription not found', 'result', null));
-			end if;
-
-			create temp table history
-			on commit drop
-			as
-			select 
-				date as timestamp, 
-				task,
-				et.name as event_type,
-				description,
-				current_version,
-				taskev.target_version,
-				stages_planned,
-				null::uuid as stage,
-				null::uuid as step,
-				null::integer as infobase,
-				null::integer as error_code,
-				null as error_description
-			from public.update_history_task_events as taskev
-				inner join public.event_types as et on taskev.event_type = et.id
-				inner join public.tasks as tasks on taskev.task = tasks.id
-				inner join public.subscriptions as sub on tasks.infobase = sub.infobase and sub.site_id = in_site_id
-			union all
-			select 
-				date, 
-				task, 
-				'Error', 
-				description, 
-				null, 
-				null, 
-				null, 
-				error_stage, 
-				error_step, 
-				errors.infobase, 
-				error_code, 
-				error_description
-			from public.update_history_errors as errors
-				inner join public.subscriptions as sub on errors.infobase = sub.infobase and sub.site_id = in_site_id
-			order by timestamp asc;
-
-			select timestamp
-			into has_data
-			from history
-			fetch first 1 rows only;
-
-			if has_data is null then
-				code = 4304; -- НеНайденоОК
-				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'No update history', 'result', null));
-			end if;
-			
-			code = 4300; -- УспешноеВыполнение
-			return jsonb_pretty(jsonb_build_object(
-			'code', code, 'details', null, 'result', (select array_agg(history) from history)));
+			return public.get_update_history_by_ib_id(ib_id);
 
 		exception
 			when others then    
@@ -873,12 +1203,10 @@ create or replace function public.get_update_history_full_by_site_id(
 	language 'plpgsql'
 	as $body$
 		declare
-			code smallint;
 			exception_message text;
 			exception_sql_state text;
 			exception_detail text;
-			ib_id  int;
-			has_data timestamp = null;
+			ib_id int;
 		begin
 			select ib.id 
 			into ib_id
@@ -887,101 +1215,7 @@ create or replace function public.get_update_history_full_by_site_id(
 				on sub.infobase = ib.id 
 				and sub.site_id = in_site_id;
 
-			if not found then
-				code = 2206; -- ВладелецНеСуществует
-				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'Subscription not found', 'result', null));
-			end if;
-
-			create temp table history
-			on commit drop
-			as
-			select 
-				taskev.date as timestamp, 
-				taskev.task,
-				et.name as event_type,
-				taskev.description,
-				taskev.current_version,
-				taskev.target_version,
-				taskev.stages_planned,
-				null::uuid as stage,
-				null::uuid as step,
-				null::integer as infobase,
-				null::integer as error_code,
-				null as error_description
-			from public.update_history_task_events as taskev
-				inner join public.event_types as et on taskev.event_type = et.id
-				inner join public.tasks as tasks on taskev.task = tasks.id
-				inner join public.subscriptions as sub on tasks.infobase = sub.infobase and sub.site_id = in_site_id
-			union all
-			select 
-				se.date, 
-				st.task, 
-				et.name, 
-				case 
-					when et.name = 'StageStart' then concat('Запущено обновление на версию ', st.target_version)
-					when et.name = 'StageFinish' then concat('Завершено обновление на версию ', st.target_version)
-				end, 
-				st.current_version, 
-				st.target_version, 
-				null, 
-				se.stage, 
-				null, 
-				null, 
-				null, 
-				null
-			from public.update_history_stages as st
-				left join public.update_history_stage_events as se on st.id = se.stage
-				inner join public.event_types as et on se.event_type = et.id
-				inner join public.tasks as tasks on st.task = tasks.id
-				inner join public.subscriptions as sub on tasks.infobase = sub.infobase and sub.site_id = in_site_id
-			union all
-			select 
-				se.date,
-				se.task,
-				et.name, 
-				se.description,
-				null,
-				null,
-				null,
-				se.stage,
-				se.id,
-				null,
-				null,
-				null 
-			from public.update_history_step_events as se inner join public.event_types as et on se.event_type = et.id
-				inner join public.tasks as tasks on se.task = tasks.id
-				inner join public.subscriptions as sub on tasks.infobase = sub.infobase and sub.site_id = in_site_id
-			union all
-			select 
-				errors.date, 
-				errors.task, 
-				'Error', 
-				errors.description, 
-				null, 
-				null, 
-				null, 
-				errors.error_stage, 
-				errors.error_step, 
-				errors.infobase, 
-				errors.error_code, 
-				errors.error_description  
-			from public.update_history_errors as errors
-				inner join public.subscriptions as sub on errors.infobase = sub.infobase and sub.site_id = in_site_id
-			order by timestamp asc;
-
-			select timestamp
-			into has_data
-			from history
-			fetch first 1 rows only;
-
-			if has_data is null then
-				code = 4304; -- НеНайденоОК
-				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'No update history', 'result', null));
-			end if;
-			
-			code = 4300; -- УспешноеВыполнение
-			return jsonb_pretty(jsonb_build_object(
-				'code', code, 'details', null, 'result', (select array_agg(history) from history)));
+			return public.get_update_history_full_by_ib_id(ib_id);
 
 		exception
 			when others then    
@@ -996,30 +1230,6 @@ create or replace function public.get_update_history_full_by_site_id(
 	$body$;
 
 create or replace function public.subscribe(
-	-- Методе не актуален, нужно переписать на основании subscribe_with_site_id()
-		ib_name varchar,
-		client_sid varchar,
-		conf_internal_name varchar, 
-		in_release int,
-		in_subrelease int,
-		in_version int,
-		in_build int,
-		app_srv varchar,
-		db_srv varchar)
-	returns text
-	language 'plpgsql'
-	as $body$
-		begin
-			return jsonb_pretty(jsonb_build_object(
-				'code', 3170,
-				'details', null, 
-				'inner_error', null,
-				'result', null));
-		end;
-	$body$;
-
-create or replace function public.subscribe_with_site_id(
-		in_site_id int, 
 		in_ib_name varchar, 
 		in_client_sid varchar,
 		in_conf_internal_name varchar, 
@@ -1029,9 +1239,10 @@ create or replace function public.subscribe_with_site_id(
 		in_build int, 
 		in_app_srv varchar,
 		in_db_srv varchar, 
-		in_external_id varchar = null, 
+		in_external_id uuid = null, 
 		in_vendor text = null, 
-		in_conf_name text = null)
+		in_conf_name text = null,
+		in_site_id int = null)
 	returns text
 	language 'plpgsql'
 	as $body$
@@ -1042,26 +1253,22 @@ create or replace function public.subscribe_with_site_id(
 			ib_id int = null;
 			conf_id int = null;
 			version_id int = null;
+			version_full varchar(20) = '0.0.0.0';
 			app_srv_id int = null;
 			db_srv_id int = null;
 			srv_type int = null;
 			new_subscription record = null;
 			conf_count int;
-			infobase_found boolean;
 			app_srv_ns_id int;
 			db_srv_ns_id int;
 			app_srv_ns_exclude_matching boolean;
 			db_srv_ns_exclude_matching boolean;
 		begin
+			in_ib_name = lower(in_ib_name);
 			in_app_srv = lower(in_app_srv);
 			in_db_srv = lower(in_db_srv);
 
 			select id, client into ib_id, client_id from public.infobases where name = in_ib_name;
-			if found then
-				infobase_found = true;
-			else 
-				infobase_found = false; 
-			end if;
 			
 			select id into client_id from public.clients where sid = in_client_sid;
 			if not found then
@@ -1069,9 +1276,7 @@ create or replace function public.subscribe_with_site_id(
 			end if;
 
 			-- find configuration by internal name
-			create temp table conf_list
-			on commit drop
-			as 
+			create temp table conf_list on commit drop as 
 			select id, name, vendor from public.configurations where internal_name = in_conf_internal_name;
 				
 			select count(*) into conf_count from conf_list;
@@ -1084,9 +1289,8 @@ create or replace function public.subscribe_with_site_id(
 			elseif conf_count > 1 then
 				-- find configuration by name
 				if in_conf_name is not null then
-					create temp table found_configurations
-					on commit drop
-					as select * from conf_list where name = in_conf_name;
+					create temp table found_configurations on commit drop as 
+					select * from conf_list where name = in_conf_name;
 
 					select count(*) into conf_count from found_configurations;
 					if conf_count = 1 then
@@ -1100,9 +1304,8 @@ create or replace function public.subscribe_with_site_id(
 						drop table found_configurations;
 					end if;
 
-					create temp table found_configurations
-					on commit drop
-					as select * from conf_list where vendor = in_vendor;
+					create temp table found_configurations on commit drop as 
+					select * from conf_list where vendor = in_vendor;
 
 					select count(*) into conf_count from found_configurations;
 					if conf_count = 1 then
@@ -1110,35 +1313,22 @@ create or replace function public.subscribe_with_site_id(
 					end if;
 				end if;
 
-				-- find configuration version and by vendor
+				-- find configuration by version and by vendor
 				if conf_id is null then
-					create temp table found_configurations_by_ver
-					on commit drop
-					as 
-					select 
-						list.id,
-						list.vendor
-					from 
-						conf_list as list 
-						inner join public.configurations as conf 
-							on list.id = conf.id
-						inner join public.version_branches as branches
-							on conf.id = branches.configuration
-						inner join public.configuration_versions as ver
-							on ver.branch = branches.id
-						where
-							ver.release = in_release 
-							and ver.subrelease = in_subrelease 
-							and ver.version = in_version 
-							and ver.build = in_build;
+					create temp table found_configurations_by_ver on commit drop as 
+					select list.id, list.vendor
+					from conf_list as list 
+						inner join public.configurations as conf on list.id = conf.id
+						inner join public.version_branches as branches on conf.id = branches.configuration
+						inner join public.configuration_versions as ver on ver.branch = branches.id
+					where ver.release = in_release and ver.subrelease = in_subrelease and ver.version = in_version 
+						and ver.build = in_build;
 
 					select count(*) into conf_count from found_configurations_by_ver;
 					if conf_count = 1 then
 						select id into strict conf_id from found_configurations_by_ver;
 					elseif (conf_count > 1 and in_vendor is not null) then
-						create temp table found_configurations_by_ver_and_vendor
-						on commit drop
-						as 
+						create temp table found_configurations_by_ver_and_vendor on commit drop as 
 						select id from found_configurations_by_ver where vendor = in_vendor;
 
 						select count(*) into conf_count from found_configurations_by_ver_and_vendor;
@@ -1160,20 +1350,12 @@ create or replace function public.subscribe_with_site_id(
 			end if;
 
 			-- version
-			select cv.id
-			into version_id
-			from 
-				public.configuration_versions as cv
-				inner join public.version_branches as cb
-					on cv.branch = cb.id
-				inner join public.configurations as cf
-					on cb.configuration = cf.id 
-					and cf.id = conf_id
-			where
-				release = in_release 
-				and subrelease = in_subrelease 
-				and version = in_version 
-				and build = in_build;
+			select cv.id, format('%s.%s.%s.%s', cv.release, cv.subrelease, cv.version, cv.build)
+			into version_id, version_full
+			from public.configuration_versions as cv
+				inner join public.version_branches as cb on cv.branch = cb.id
+				inner join public.configurations as cf on cb.configuration = cf.id and cf.id = conf_id
+			where release = in_release and subrelease = in_subrelease and version = in_version and build = in_build;
 				
 			if not found then
 				return jsonb_pretty(jsonb_build_object(
@@ -1189,11 +1371,8 @@ create or replace function public.subscribe_with_site_id(
 			select s.id, ns.id, ns.exclude_from_ns_matching
 			into app_srv_id, app_srv_ns_id, app_srv_ns_exclude_matching
 			from public.servers as s
-				inner join public.server_groups as g
-					on s.server_group = g.id
-					and s.server_type = srv_type
-				inner join public.namespaces as ns
-					on g.namespace = ns.id
+				inner join public.server_groups as g on s.server_group = g.id and s.server_type = srv_type
+				inner join public.namespaces as ns on g.namespace = ns.id
 			where s.name = in_app_srv;
 
 			if not found then
@@ -1209,11 +1388,8 @@ create or replace function public.subscribe_with_site_id(
 			select s.id, ns.id, ns.exclude_from_ns_matching
 			into db_srv_id, db_srv_ns_id, db_srv_ns_exclude_matching
 			from public.servers as s
-				inner join public.server_groups as g
-					on s.server_group = g.id
-					and s.server_type = srv_type
-				inner join public.namespaces as ns
-					on g.namespace = ns.id
+				inner join public.server_groups as g on s.server_group = g.id and s.server_type = srv_type
+				inner join public.namespaces as ns on g.namespace = ns.id
 			where s.name = in_db_srv;
 			
 			if not found then
@@ -1233,11 +1409,11 @@ create or replace function public.subscribe_with_site_id(
 					'result', null));
 			end if;
 
-			if not infobase_found then
+			if ib_id is null then
 				insert into public.infobases (
 						id, client, name, configuration, version, application_server, database_server, error_count, external_id) 
 					values (
-						default, client_id, in_ib_name, conf_id, version_id, app_srv_id, db_srv_id, default, in_external_id::uuid) 
+						default, client_id, in_ib_name, conf_id, version_id, app_srv_id, db_srv_id, default, in_external_id) 
 					returning id into ib_id;
 			else
 				update public.infobases 
@@ -1245,12 +1421,10 @@ create or replace function public.subscribe_with_site_id(
 				where id = ib_id;
 			end if;
 
-			insert into subscriptions (
-					id, client, infobase, is_active, created, updated, priority_update_ban_till, site_id)
-				values (
-					default, client_id, ib_id, default, current_timestamp, current_timestamp, null, in_site_id) 
+			insert into subscriptions (id, client, infobase, is_active, created, updated, priority_update_ban_till, site_id)
+				values (default, client_id, ib_id, default, current_timestamp, current_timestamp, null, in_site_id) 
 				on conflict (infobase) do update set is_active = true, updated = current_timestamp
-				returning * into new_subscription;
+				returning *, in_ib_name as ib_name, version_full as configuration_version into new_subscription;
 
 			return jsonb_pretty(jsonb_build_object(
 				'code', 4300,
@@ -1270,16 +1444,41 @@ create or replace function public.subscribe_with_site_id(
 	$body$;
 
 create or replace function public.unsubscribe(
-	-- Методе не актуален, нужно переписать на основании unsubscribe_by_site_id()
-		ib_name varchar)
+		in_external_id uuid)
 	returns text
 	language 'plpgsql'
 	as $body$
+		declare
+			exception_message text;
+			exception_sql_state text;
+			exception_detail text;
+			modified_subscription record = null;
 		begin
+			update public.subscriptions as sub set is_active = false, updated = current_timestamp 
+			from public.infobases as ib where sub.infobase = ib.id and ib.external_id = in_external_id 
+			returning * into modified_subscription;
+
+			if not found then
 			return jsonb_pretty(jsonb_build_object(
-				'code', 3170,
+				'code', 2204, -- НеНайденоОшибка
+				'details', format('Can''t find subscription with external id %L', in_external_id),
+				'result', null));
+			end if;
+
+			return jsonb_pretty(jsonb_build_object(
+				'code', 4302, -- Обновлено
 				'details', null, 
-				'inner_error', null,
+				'result', row_to_json(modified_subscription)));
+		exception
+			when others then
+				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate,
+					exception_detail = pg_exception_detail;
+			return jsonb_pretty(jsonb_build_object(
+				'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
+				'details', jsonb_build_object(
+					'sql_state', exception_sql_state,
+					'exception_message', exception_message,
+					'exception_detail', exception_detail),
 				'result', null));
 		end;
 	$body$;
@@ -1302,7 +1501,7 @@ create or replace function public.unsubscribe_by_site_id(
 			if not found then
 			return jsonb_pretty(jsonb_build_object(
 				'code', 2204, -- НеНайденоОшибка
-				'details', concat('Can''t find subscription with site id ', in_site_id),
+				'details', format('Can''t find subscription with site id %L', in_site_id),
 				'result', null));
 			end if;
 
@@ -1896,6 +2095,34 @@ create or replace function public.clear_failed_tasks()
 	$body$;
 
 create or replace function public.update_infobase_app_db_server(
+		in_external_id uuid,
+		in_new_app_server_name varchar(100) = null,
+		in_new_db_server_name varchar(100) = null)
+	returns text
+	language 'plpgsql'
+	as $body$
+		declare
+			exception_message text;
+			exception_sql_state text;
+			ib_id int;
+		begin
+			select id into ib_id from public.infobases where external_id = in_external_id;
+			
+			return public.update_infobase_app_db_server_by_ib_id(ib_id, in_new_app_server_name, in_new_db_server_name);
+
+		exception
+			when others then    
+				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
+				return jsonb_pretty(jsonb_build_object(
+					'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
+					'details', null,
+					'inner_error', format('sql_state = %s; exception_message = %s;', 
+						exception_sql_state, exception_message),
+					'result', null));
+		end;
+	$body$;
+
+create or replace function public.update_infobase_app_db_server_by_name(
 		in_infobase_name varchar(100), 
 		in_new_app_server_name varchar(100) = null,
 		in_new_db_server_name varchar(100) = null)
@@ -1905,129 +2132,12 @@ create or replace function public.update_infobase_app_db_server(
 		declare
 			exception_message text;
 			exception_sql_state text;
-			app_srv_type int;
-			db_srv_type int;
-			server_id int;
-			app_srv_id int;
-			db_srv_id int;
-			new_app_srv_ns_id int;
-			old_app_srv_ns_id int;
-			new_db_srv_ns_id int;
-			old_db_srv_ns_id int;
-			new_app_srv_ns_exclude_matching boolean;
-			old_app_srv_ns_exclude_matching boolean;
-			new_db_srv_ns_exclude_matching boolean;
-			old_db_srv_ns_exclude_matching boolean;
+			ib_id int;
 		begin
-			in_new_app_server_name = lower(in_new_app_server_name);
-			in_new_db_server_name = lower(in_new_db_server_name);
-
-			if in_new_app_server_name is null and in_new_db_server_name is null then
-				return jsonb_pretty(jsonb_build_object(
-					'code', 2200, -- НекорректныйЗапрос
-					'details', 'At least one server should be specified',
-					'inner_error', null,
-					'result', null));
-			end if;
-			app_srv_type = server_type('application_server');
-			db_srv_type = server_type('database_server');
-
-			if in_new_app_server_name is not null then 
-				select s.id, ns.id, ns.exclude_from_ns_matching
-				into app_srv_id, new_app_srv_ns_id, new_app_srv_ns_exclude_matching
-				from public.servers as s
-					inner join public.server_groups as g on s.server_group = g.id and s.server_type = app_srv_type
-					inner join public.namespaces as ns on g.namespace = ns.id
-				where s.name = in_new_app_server_name;
-
-				if not found then
-					return jsonb_pretty(jsonb_build_object(
-						'code', 2204, -- НеНайденоОшибка
-						'details', 'Application server not found', 
-						'inner_error', null,
-						'result', null));
-				end if;
-			end if;
-
-			if in_new_db_server_name is not null then 
-				select s.id, ns.id, ns.exclude_from_ns_matching
-				into db_srv_id, new_db_srv_ns_id, new_db_srv_ns_exclude_matching
-				from public.servers as s
-					inner join public.server_groups as g on s.server_group = g.id and s.server_type = db_srv_type
-					inner join public.namespaces as ns on g.namespace = ns.id 
-				where s.name = in_new_db_server_name;
-				
-				if not found then
-					return jsonb_pretty(jsonb_build_object(
-						'code', 2204, -- НеНайденоОшибка
-						'details', 'Database server not found', 
-						'inner_error', null,
-						'result', null));
-				end if;
-			end if;
-
-			if in_new_app_server_name is null or in_new_db_server_name is null then
-				select appns.id, dbns.id, appns.exclude_from_ns_matching, dbns.exclude_from_ns_matching
-				into old_app_srv_ns_id, old_db_srv_ns_id, old_app_srv_ns_exclude_matching, old_db_srv_ns_exclude_matching
-				from public.infobases as ib
-					inner join public.servers as apps on ib.application_server = apps.id
-					inner join public.servers as dbs on ib.database_server = dbs.id
-					inner join public.server_groups as appsg on apps.server_group = appsg.id and apps.server_type = app_srv_type
-					inner join public.namespaces as appns on appsg.namespace = appns.id
-					inner join public.server_groups as dbsg on dbs.server_group = dbsg.id and dbs.server_type = db_srv_type
-					inner join public.namespaces as dbns on dbsg.namespace = dbns.id
-				where ib.name = in_infobase_name;
-			end if;
-
-			if in_new_app_server_name is not null and in_new_db_server_name is not null then
-				if (new_app_srv_ns_exclude_matching <> true and new_db_srv_ns_exclude_matching <> true 
-					and new_app_srv_ns_id <> new_db_srv_ns_id) then
-					return jsonb_pretty(jsonb_build_object(
-						'code', 2200, -- НекорректныйЗапрос
-						'details', 'The application server and the database server of an infobase must be in the same namespace',
-						'inner_error', null,
-						'result', null));
-				end if;
-
-				update public.infobases 
-				set application_server = app_srv_id, database_server = db_srv_id 
-				where name = in_infobase_name;
-			elseif in_new_app_server_name is not null then
-				if (new_app_srv_ns_exclude_matching <> true and old_db_srv_ns_exclude_matching <> true 
-					and new_app_srv_ns_id <> old_db_srv_ns_id) then
-					return jsonb_pretty(jsonb_build_object(
-						'code', 2200, -- НекорректныйЗапрос
-						'details', 'The application server and the database server of an infobase must be in the same namespace',
-						'inner_error', null,
-						'result', null));
-				end if;
-
-				update public.infobases set application_server = app_srv_id where name = in_infobase_name; 
-			elseif in_new_db_server_name is not null then
-				if (new_db_srv_ns_exclude_matching <> true and old_app_srv_ns_exclude_matching <> true 
-					and new_db_srv_ns_id <> old_app_srv_ns_id) then
-					return jsonb_pretty(jsonb_build_object(
-						'code', 2200, -- НекорректныйЗапрос
-						'details', 'The application server and the database server of an infobase must be in the same namespace',
-						'inner_error', null,
-						'result', null));
-				end if;
-				update public.infobases set database_server = db_srv_id where name = in_infobase_name; 
-			end if;
-
-			if not found then
-				return jsonb_pretty(jsonb_build_object(
-					'code', 2204, -- НеНайденоОшибка
-					'details', concat('Can''t find infobase ', in_infobase_name),
-					'inner_error', null,
-					'result', null));
-			end if;
-
-			return jsonb_pretty(jsonb_build_object(
-				'code', 4302, -- Обновлено
-				'details', null, 
-				'inner_error', null,
-				'result', null));
+			select id into ib_id from public.infobases where name = in_infobase_name;
+			
+			return public.update_infobase_app_db_server_by_ib_id(ib_id, in_new_app_server_name, in_new_db_server_name);
+			
 		exception
 			when others then    
 				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
@@ -2386,6 +2496,43 @@ create or replace function public.clear_history_tasks()
 				return jsonb_pretty(jsonb_build_object(
 					'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
 					'details', null, 
+					'inner_error', format('sql_state = %s; exception_message = %s;', 
+						exception_sql_state, exception_message),
+					'result', empty_array));
+		end;
+	$body$;
+
+create or replace function public.delete_subscription(
+		in_external_id uuid)
+	returns text
+	language 'plpgsql'
+	as $body$
+		declare
+			exception_message text;
+			exception_sql_state text;
+			empty_array varchar[] = '{}';
+		begin
+			delete from public.subscriptions as sub using public.infobases as ib 
+			where sub.infobase = ib.id and ib.external_id = in_external_id;
+			if found then
+				return jsonb_pretty(jsonb_build_object(
+					'code', 4300,
+					'details', 'Subscription deleted successfully', 
+					'inner_error', null,
+					'result', empty_array));
+			else
+				return jsonb_pretty(jsonb_build_object(
+					'code', 2204, -- НеНайденоОшибка
+					'details', 'Subscription not found', 
+					'inner_error', null,
+					'result', empty_array));
+			end if;
+		exception
+			when others then    
+				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
+				return jsonb_pretty(jsonb_build_object(
+					'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
+					'details', null,
 					'inner_error', format('sql_state = %s; exception_message = %s;', 
 						exception_sql_state, exception_message),
 					'result', empty_array));
