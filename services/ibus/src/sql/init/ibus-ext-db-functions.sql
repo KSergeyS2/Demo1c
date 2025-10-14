@@ -2126,7 +2126,7 @@ create or replace function public.update_agent_group(
 					'result', empty_array));
 			else
 				return jsonb_pretty(jsonb_build_object(
-					'code', 4300, -- УспешноВыполнено
+					'code', 4300, -- УспешноВыполнено добавил комментарий к строке
 					'details', null,
 					'inner_error', null,
 					'result', empty_array));
