@@ -4,16 +4,13 @@ do
 		rows_count int = 0;
 		rec record = null;
 		log_message varchar(500);
-		is_char boolean = false;
 	begin
 
 		raise info 'Starting:';
 		raise info '================';
 
-		select data_type = 'character varying' into is_char from information_schema.columns 
-		where table_schema = 'public' and table_name = 'infobases' and column_name = 'external_id';
-
-		if is_char then
+		if exists(select data_type from information_schema.columns where table_schema = 'public' 
+			and table_name = 'infobases' and column_name = 'external_id' and data_type <> 'uuid') then
 
 			-- 1. Подготовка значения поля "external_id" к формату uuid
 			rows_count = 0;
