@@ -2081,15 +2081,16 @@ create or replace function public.create_agent_group(
 			exception_message text;
 			exception_sql_state text;
 			empty_array varchar[] = '{}';
+			results record;
 		begin
 			in_group_name = lower(in_group_name);
-			insert into public.agent_groups (id, name, comment) values (default, in_group_name, in_comment);
+			insert into public.agent_groups (id, name, comment) values (default, in_group_name, in_comment) returning * into results;
 
 			return jsonb_pretty(jsonb_build_object(
 				'code', 4300, --УспешноВыполнено
 				'details', null,
 				'inner_error', null,
-				'result', empty_array));
+				'result', array_agg(row_to_json(results))));
 		exception
 			when others then 
 				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
@@ -2114,8 +2115,9 @@ create or replace function public.update_agent_group(
 			exception_sql_state text;
 			empty_array varchar[] = '{}';
 			row_count int;
+			results record;
 		begin
-			update public.agent_groups set name = in_group_name, comment = in_comment where id = in_group_id;
+			update public.agent_groups set name = in_group_name, comment = in_comment where id = in_group_id returning * into results;
 			get diagnostics row_count = row_count;
 
 			if row_count = 0 then
@@ -2129,7 +2131,7 @@ create or replace function public.update_agent_group(
 					'code', 4300, -- УспешноВыполнено добавил комментарий к строке
 					'details', null,
 					'inner_error', null,
-					'result', empty_array));
+					'result', array_agg(row_to_json(results))));
 			end if;
 		exception
 			when others then 
