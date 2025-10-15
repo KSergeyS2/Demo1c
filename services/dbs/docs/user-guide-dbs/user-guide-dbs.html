@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>user-guide-dbs.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="%D1%80%D1%83%D0%BA%D0%BE%D0%B2%D0%BE%D0%B4%D1%81%D1%82%D0%B2%D0%BE-%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8F-dbs-database-service">Руководство пользователя DBS (Database Service)</h1>
+<p><strong>ver 3.0.24.1</strong></p>
+<h2 id="%D0%BE%D0%B3%D0%BB%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5">Оглавление</h2>
+<ul>
+<li><a href="#%D0%BE%D0%B1%D0%B7%D0%BE%D1%80-%D0%B2%D0%BE%D0%B7%D0%BC%D0%BE%D0%B6%D0%BD%D0%BE%D1%81%D1%82%D0%B5%D0%B9-%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D1%8B"><code>Обзор возможностей программы</code></a></li>
+<li><a href="#%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B"><code>Начало работы</code></a>
+<ul>
+<li><a href="#%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0-%D0%BF%D0%BE%D0%B4%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%B8%D1%8F-%D0%B2%D0%BD%D0%B5%D1%88%D0%BD%D0%B5%D0%B3%D0%BE-%D0%B8%D1%81%D1%82%D0%BE%D1%87%D0%BD%D0%B8%D0%BA%D0%B0-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85"><code>Настройка подключения внешнего источника данных</code></a></li>
+<li><a href="#%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0-%D0%BF%D0%B0%D1%80%D0%B0%D0%BC%D0%B5%D1%82%D1%80%D0%BE%D0%B2-%D0%B0%D1%83%D1%82%D0%B5%D0%BD%D1%82%D0%B8%D1%84%D0%B8%D0%BA%D0%B0%D1%86%D0%B8%D0%B8-%D0%B8-%D0%B3%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D1%82%D0%BE%D0%BA%D0%B5%D0%BD%D0%BE%D0%B2"><code>Настройка параметров аутентификации и генерация токенов</code></a></li>
+<li><a href="#%D0%B4%D0%BE%D0%BF%D0%BE%D0%BB%D0%BD%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5-%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B8"><code>Дополнительные настройки</code></a></li>
+</ul>
+</li>
+<li><a href="#%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%B9-%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D1%84%D0%B5%D0%B9%D1%81"><code>Пользовательский интерфейс</code></a>
+<ul>
+<li><a href="#%D1%83%D1%87%D0%B5%D1%82%D0%BD%D1%8B%D0%B5-%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B8"><code>Учетные записи</code></a></li>
+<li><a href="#%D1%80%D0%BE%D0%BB%D0%B8-%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D0%B5%D0%B9"><code>Роли пользователей</code></a></li>
+<li><a href="#%D0%BD%D0%B0%D0%B1%D0%BE%D1%80%D1%8B-%D1%80%D0%BE%D0%BB%D0%B5%D0%B9"><code>Наборы ролей</code></a></li>
+<li><a href="#%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B8-%D1%81%D0%BB%D1%83%D0%B6%D0%B5%D0%B1%D0%BD%D1%8B%D1%85-%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D0%B5%D0%B9"><code>Настройки служебных пользователей</code></a></li>
+<li><a href="#%D0%BA%D0%BE%D0%BD%D1%84%D0%B8%D0%B3%D1%83%D1%80%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D1%8B%D0%B5-%D0%B5%D0%B4%D0%B8%D0%BD%D0%B8%D1%86%D1%8B"><code>Конфигурационные единицы</code></a></li>
+<li><a href="#%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B8-%D1%81%D0%B5%D1%80%D0%B2%D0%B5%D1%80%D0%BE%D0%B2"><code>Настройки серверов</code></a></li>
+<li><a href="#%D1%81%D0%BE%D0%BE%D1%82%D0%B2%D0%B5%D1%82%D1%81%D1%82%D0%B2%D0%B8%D0%B5-%D0%BF%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D1%89%D0%B8%D0%BA%D0%B0-%D0%BA%D0%BE%D0%BD%D1%84%D0%B8%D0%B3%D1%83%D1%80%D0%B0%D1%86%D0%B8%D0%B8"><code>Соответствие поставщика конфигурации</code></a></li>
+<li><a href="#%D0%BF%D0%B5%D1%80%D0%B5%D0%BC%D0%B5%D0%BD%D0%BD%D1%8B%D0%B5"><code>Переменные</code></a></li>
+<li><a href="#%D1%88%D0%B0%D0%B1%D0%BB%D0%BE%D0%BD%D1%8B"><code>Шаблоны</code></a></li>
+</ul>
+</li>
+<li><a href="#%D0%BF%D0%BE%D0%B4%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0-%D0%BB%D0%BE%D0%B3%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D0%BE%D0%B2"><code>Подсистема логирования сервисов</code></a></li>
+</ul>
+<h2 id="%D0%BE%D0%B1%D0%B7%D0%BE%D1%80-%D0%B2%D0%BE%D0%B7%D0%BC%D0%BE%D0%B6%D0%BD%D0%BE%D1%81%D1%82%D0%B5%D0%B9-%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D1%8B">Обзор возможностей программы</h2>
+<p>DBS - это сервис управления базами данных (СУБД).</p>
+<p>Основные возможности сервиса включают в себя методы работы API с информационной базой 1С на сервере СУБД:</p>
+<ul>
+<li>создание/удаление информационной базы на сервере СУБД;</li>
+<li>получение информации о свойствах информационной базы на сервере СУБД;</li>
+<li>получение информации о конфигурациях (основной и базы данных) на сервере СУБД;</li>
+<li>получение информации о размере файловой базы данных;</li>
+<li>получение информации о конфигурации файловой базы данных;</li>
+<li>создание служебного пользователя в информационной базе на сервере СУБД;</li>
+<li>получение информации о шаблонах обновления конфигурации на сервере СУБД;</li>
+<li>обновление конфигурации базы данных на сервере СУБД.</li>
+</ul>
+<p>Методы API сервиса предоставляют возможность прямого доступа к данным СУБД информационных баз 1С, без использования сервера 1С. Методы реализуют недостающую функциональность в штатных механизмах платформы 1С. Большая часть методов производит только чтение данных из СУБД, остальные выполняют дополнительно запись данных в СУБД.</p>
+<h2 id="%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B">Начало работы</h2>
+<p>Для начала работы с сервисом необходимо выполнить следующие действия:</p>
+<ol>
+<li>Создать настройку подключения внешнего источника данных.</li>
+<li>Создать настройку параметров аутентификации и сгенерировать токены для работы с хостами.</li>
+<li>Опционально создать настройку параметров аутентификации и сгенерировать пароли учетных записей доступа к СУБД.</li>
+<li>Опционально создать настройку параметров аутентификации и сгенерировать пароли для механизма создания пользователей в базе 1С.</li>
+</ol>
+<p>Рассмотрим каждый пункт подробнее.</p>
+<h3 id="%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0-%D0%BF%D0%BE%D0%B4%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%B8%D1%8F-%D0%B2%D0%BD%D0%B5%D1%88%D0%BD%D0%B5%D0%B3%D0%BE-%D0%B8%D1%81%D1%82%D0%BE%D1%87%D0%BD%D0%B8%D0%BA%D0%B0-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85">Настройка подключения внешнего источника данных</h3>
+<p>Данная настройка используется для подключения к базе данных в рамках которой будут храниться данные сервиса. Для выполнения этой задачи необходимо перейти в раздел &quot;Администрирование&quot; - &quot;Настройки внешних источников данных&quot; - &quot;Создать&quot;.  Пример см. на рисунке ниже.</p>
+<figure>
+  <img src="img/image-1.png">
+  <figcaption>Форма "Настройка внешнего источника данных"</figcaption>
+</figure>
+<p>Необходимо заполнить основные параметры, такие как:</p>
+<ol>
+<li>Имя внешнего источника (выбрать из выпадающего списка)</li>
+<li>Сервер (сервер СУБД)</li>
+<li>Порт (порт, на котором работает СУБД)</li>
+<li>База данных (имя базы данных)</li>
+<li>Драйвер (драйвер для подключения к СУБД)</li>
+<li>Тип СУБД</li>
+<li>Учетная запись</li>
+</ol>
+<p>При необходимости, проверить соединение с базой данных командой &quot;Проверить подключение&quot;.</p>
+<h3 id="%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0-%D0%BF%D0%B0%D1%80%D0%B0%D0%BC%D0%B5%D1%82%D1%80%D0%BE%D0%B2-%D0%B0%D1%83%D1%82%D0%B5%D0%BD%D1%82%D0%B8%D1%84%D0%B8%D0%BA%D0%B0%D1%86%D0%B8%D0%B8-%D0%B8-%D0%B3%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D1%82%D0%BE%D0%BA%D0%B5%D0%BD%D0%BE%D0%B2">Настройка параметров аутентификации и генерация токенов</h3>
+<p>Для включения возможности авторизации в сервисе по токенам доступа необходимо включить флажок &quot;Использовать токены для авторизации&quot;. Если этого не сделать, то проверка корректности токенов доступа при обращении к сервису производиться не будет.</p>
+<p>Для получения доступа к системе через API интерфейс необходимо сгенерировать &quot;Ключ генерации токенов&quot;, который в дальнейшем будет использоваться для генерации токенов. Сам токен генерируется на основании &quot;Ключа генерации токенов&quot; и имени хоста.</p>
+<p>Для генерация &quot;Ключа генерации токенов&quot; необходимо указать ключ-фразу. Для этого необходимо перейти в раздел &quot;Администрирование&quot; - &quot;Сервис&quot; - &quot;Общие настройки&quot; - &quot;Основные настройки&quot;, и в появившейся форме на уровне флажка &quot;Ключ генерации токенов задан&quot; выполнить команду &quot;Создать ключ шифрования&quot;, или, если требуется, отредактировать уже введенный ранее  ключ с помощью команды &quot;Изменить ключ шифрования&quot;. Далее в появившейся форме ввести ключ-фразу для генерации ключа. Пример см. на рисунке ниже.</p>
+<figure>
+  <img src="img/image-2.png">
+  <figcaption>Форма "Общие настройки - Основные настройки"</figcaption>
+</figure>
+<p>Для генерация токена необходимо в разделе &quot;Токены&quot; указать имя хоста и выполнить команду &quot;Сгенерировать&quot;. В случае, если необходимо удалить токен, его можно выделить в таблице &quot;Токены&quot; и выполнить команду &quot;Удалить&quot;.</p>
+<p>Похожим образом, с помощью произвольной ключ-фразы можно настроить:</p>
+<ul>
+<li>&quot;Ключ генерации паролей&quot; - используется для генерации паролей:
+<ul>
+<li>базы СУБД от ее имени в нижнем регистре;</li>
+<li>базы СУБД от UUID хоста текущей настройки серверов конфигурационной единицы (name space);</li>
+</ul>
+</li>
+<li>&quot;Ключ генерации паролей механизма создания служебных пользователей 1С&quot; -  используются для генерации пароля:
+<ul>
+<li>базы 1С от ее имени в нижнем регистре.</li>
+</ul>
+</li>
+</ul>
+<h3 id="%D0%B4%D0%BE%D0%BF%D0%BE%D0%BB%D0%BD%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5-%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B8">Дополнительные настройки</h3>
+<!-- ```
+Здесь стоит указать, что пространство имен нужно задавать в виде hex-строки. Мне было не понятно, почему возникают ошибки, пока не помотрел в коде.
+``` -->
+<figure>
+  <img src="img/image-3.png">
+  <figcaption>Форма "Общие настройки - Дополнительные настройки"</figcaption>
+</figure>
+<h2 id="%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%B9-%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D1%84%D0%B5%D0%B9%D1%81">Пользовательский интерфейс</h2>
+<p>В данном разделе будут представлены основные формы для работы с сервисом в режиме 1С:Предприятие. Пользовательский интерфейс предусматривает формирование справочной информации, отражающей структуру взаимодействия элементов инфраструктуры.</p>
+<h3 id="%D1%83%D1%87%D0%B5%D1%82%D0%BD%D1%8B%D0%B5-%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B8">Учетные записи</h3>
+<p>Справочник &quot;Учетные записи&quot; представляет универсальное средство хранения в связке логина и пароля. &quot;Учетные записи&quot; используются для аутентификации в различных разделах настроек сервиса. Все &quot;Учетные записи&quot; заполняются стандартным способом: вводится обязательно произвольное пользовательское наименование, логин и пароль.</p>
+<figure>
+  <img src="img/image-4.png">
+  <figcaption>Форма "Учетные записи"</figcaption>
+</figure>
+<h3 id="%D1%80%D0%BE%D0%BB%D0%B8-%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D0%B5%D0%B9">Роли пользователей</h3>
+<p>Справочник &quot;Роли&quot; используется как средство описания общих объектов платформы 1С &quot;Роли пользователя&quot;. Используется в справочнике &quot;Настройки служебных пользователей&quot;. Пример см. на рисунке ниже.</p>
+<figure>
+  <img src="img/image-5.png">
+  <figcaption>Форма "Роли пользователей"</figcaption>
+</figure>
+<p>Обязательны для заполнения произвольное пользовательское наименование и имя. Ключевым значением является имя, которое должно полностью соответствовать внутреннему имени в конфигурации базы 1С.</p>
+<p>Флаг &quot;Обязательная для служебного пользователя&quot; отвечает за включение данной роли в список &quot;обязательных&quot; ролей, который используется <strong>только в режиме использования ролей &quot;Основные&quot; и только в методе получения информации о конфигурации информационной базы 1С</strong>. При работе данного метода пользователь базы признается служебным при совпадении с настройками служебного пользователя DBS значений свойств, в том числе состава ролей. При этом, порядок сравнения ролей следующий:</p>
+<ol>
+<li>Сначала выполняется основной сценарий сравнения &quot;один ко одному&quot; состава основных ролей конфигурации и ролей пользователя базы.</li>
+<li>При невыполнении условия в п.1, выполняется дополнительное сравнение по условию вхождения списка &quot;обязательных&quot; ролей в состав основных ролей.</li>
+</ol>
+<p>При этом, возможны следующие сценарии работы, которые также следует учитывать:</p>
+<ul>
+<li>Отсутствие в настройках &quot;обязательных&quot; ролей фактически отключит дополнительное сравнение в п.2.</li>
+<li>Установка &quot;лишних&quot; &quot;обязательных&quot; ролей вне списка основных ролей будет всегда приводить к неуспешному результату дополнительного сравнения в п.2.</li>
+</ul>
+<figure>
+  <img src="img/image-6.png">
+  <figcaption>Форма "Роли пользователей" при создании</figcaption>
+</figure>
+<h3 id="%D0%BD%D0%B0%D0%B1%D0%BE%D1%80%D1%8B-%D1%80%D0%BE%D0%BB%D0%B5%D0%B9">Наборы ролей</h3>
+<p>Актуальные редакции конфигураций 1С, как правило, содержат огромное количество ролей с уникальными именами. При этом, каждая отдельная поставка конфигурации от вендоров может содержать свой состав ролей с уникальными именами и не обязательно могут повторяться между собой. Для более удобного управления ролями можно использовать справочник &quot;Наборы ролей&quot;, которые позволяют объединить роли в набор по произвольному признаку. Пример см. на рисунке ниже.</p>
+<figure>
+  <img src="img/image-7.png">
+  <figcaption>Форма "Наборы ролей"</figcaption>
+</figure>
+<h3 id="%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B8-%D1%81%D0%BB%D1%83%D0%B6%D0%B5%D0%B1%D0%BD%D1%8B%D1%85-%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D0%B5%D0%B9">Настройки служебных пользователей</h3>
+<p>Справочник &quot;Настройки служебных пользователей&quot; используется как средство описания свойств общего объекта платформы 1С &quot;Пользователь информационной базы&quot;. Данный справочник является настройкой шаблонов для механизма создания или обновления служебных пользователей в клиент-серверных базах 1С.</p>
+<p>В форме списка справочника максимально выведены текущие значения свойств каждой настройки служебного пользователя. Кнопка &quot;Роли&quot; на форме списка позволяет опционально управлять отображением текущего состава ролей в виде связанного списка. Пример см. на рисунке ниже.</p>
+<figure>
+  <img src="img/image-8.png">
+  <figcaption>Форма списка "Настройки служебных пользователей"</figcaption>
+</figure>
+<p>В настройке используется свойство &quot;По умолчанию&quot; (булево), которое определяет используемую настройку при выполнении метода создания служебного пользователя. Настройка с выбранным свойством &quot;По умолчанию&quot; может быть только одна. Из формы списка возможен выбор данного свойства по кнопке &quot;По умолчанию&quot;, в том числе из контекстного меню. Пример см. на рисунке ниже.</p>
+<figure>
+  <img src="img/image-9.png">
+  <figcaption>Форма списка "Настройки служебных пользователей". Свойство "по умолчанию".</figcaption>
+</figure>
+<p>Также из формы списка есть возможность группового переключения свойства настройки &quot;Административная роль&quot; (булево) с помощью соответствующей кнопки. Перед этим необходимо выделить нужные строки в форме списка настроек (ctrl + &quot;ЛКМ&quot;, ctrl + &quot;A&quot;). Назначение данного свойства будет описано далее. Пример см. на рисунке ниже.</p>
+<figure>
+  <img src="img/image-10.png">
+  <figcaption>Форма списка "Настройки служебных пользователей". Свойство "Административная роль".</figcaption>
+</figure>
+<p>Форма &quot;Настройки служебных пользователей&quot; максимально повторяет стандартный интерфейс пользователя базы 1С в режиме конфигуратора. Форма содержит часть настроек, которые используются для непосредственной работы механизма создания служебных пользователей. Но большая остальная часть представляют описание стандартных свойств общего объекта платформы 1С &quot;Пользователь информационной базы&quot;. Пример см. на рисунках ниже.</p>
+<figure>
+  <img src="img/image-11.png">
+  <figcaption>Форма "Настройки служебных пользователей". Закладка "Основные".</figcaption>
+</figure>
+<figure>
+  <img src="img/image-12.png">
+  <figcaption>Форма "Настройки служебных пользователей". Закладка "Роли".</figcaption>
+</figure>
+<ul>
+<li>
+<p><strong>&quot;По умолчанию&quot;</strong> - признак использования данной настройки при выполнении метода создания служебного пользователя.</p>
+</li>
+<li>
+<p><strong>&quot;Имя&quot;</strong> - уникальное в информационной базе имя пользователя в нижнем регистре.</p>
+</li>
+<li>
+<p><strong>&quot;Полное имя&quot;</strong> - полное имя пользователя информационной базы.</p>
+</li>
+<li>
+<p><strong>&quot;Аутентификация 1С:Предприятия&quot;</strong> - использование стандартной аутентификации (пользователь-пароль).</p>
+</li>
+<li>
+<p><strong>&quot;Пользователю запрещено изменять пароль&quot;</strong> - запрет возможности пользователю изменять свой пароль.</p>
+</li>
+<li>
+<p><strong>&quot;Показывать в списке выбора&quot;</strong> - разрешение показывать пользователя в списке для выбора при старте системы.</p>
+</li>
+<li>
+<p><strong>&quot;Вариант хранения пароля&quot;</strong> - определяет один из вариантов хранения в сервисе пароля информационной базы, используемый при стандартной аутентификации:</p>
+<ul>
+<li><strong>&quot;Фиксированный&quot;</strong> - пароль задается в явном виде отдельно для каждой настройки служебного пользователя.</li>
+<li><strong>&quot;Шифруемый&quot;</strong> - пароль генерируется глобально в сервисе на основании общей настройки &quot;Ключ генерации паролей механизма создания служебных пользователей 1С&quot; и имени базы 1С в нижнем регистре.</li>
+</ul>
+</li>
+<li>
+<p><strong>&quot;Пароль&quot;</strong> - пароль информационной базы, используемый при стандартной аутентификации и при фиксированном варианте хранения.</p>
+</li>
+<li>
+<p><strong>&quot;Аутентификация операционной системы&quot;</strong> - использование аутентификации пользователем ОС.</p>
+</li>
+<li>
+<p><strong>&quot;Пользователь ОС&quot;</strong> - уникальное в информационной базе имя пользователя ОС в нижнем регистре в формате &quot;\домен\пользователь&quot;  при установленном свойстве &quot;Аутентификация операционной системы&quot;.</p>
+</li>
+<li>
+<p><strong>&quot;Защита от опасных действий&quot;</strong> - использование механизма защиты с предупреждением пользователю о загрузке внешних отчетов, внешних обработок и расширений конфигурации, на которые пользователь ранее не давал согласия и выполнении потенциально опасных функций языка в коде загруженных модулей.</p>
+</li>
+<li>
+<p><strong>&quot;Пользователю запрещено восстанавливать пароль&quot;</strong> - запрет возможности пользователю восстанавливать свой пароль.</p>
+</li>
+<li>
+<p><strong>&quot;Административная роль&quot;</strong> - служебный признак наличия у пользователя права &quot;Администратора&quot;. Соответствует значению колонки &quot;admrole&quot; в таблице &quot;v8users&quot;.</p>
+<blockquote>
+<p><em><strong>Примечание. Корректная установка признака &quot;Административная роль&quot; должна соответствовать наличию стандартных прав &quot;Администрирование&quot; и &quot;Администрирование данных&quot; в составе ролей пользователя. В текущей версии сервиса корректность признака не проверяется и технически может быть установлено некорректно</strong></em>.</p>
+</blockquote>
+</li>
+<li>
+<p><strong>&quot;Режим использования ролей&quot;</strong> - определяет один из вариантов использования состава ролей пользователя:</p>
+<ul>
+<li><strong>&quot;Основные&quot;</strong> - состав определятся свойством конфигурации &quot;Основные роли&quot;, которые будут использоваться при отсутствии  пользователей в информационной базе. Технически пустой состав ролей возможен при отсутствии &quot;Основных ролей&quot; у конфигурации. Текущий вариант - самый быстрый по производительности.</li>
+<li><strong>&quot;Все&quot;</strong> - состав определятся всеми возможными ролями конфигурации. Текущий вариант чуть медленнее варианта &quot;Основные&quot;.</li>
+<li><strong>&quot;Произвольные&quot;</strong> - состав определятся произвольным списком ролей, заданного соответствующей настройкой.</li>
+</ul>
+</li>
+<li>
+<p><strong>&quot;Режим проверки наличия БСП&quot;</strong> - режим проверки наличия в конфигурации подсистемы &quot;Базовая функциональность&quot; в составе &quot;Библиотеки стандартных подсистем (БСП)&quot;.</p>
+</li>
+<li>
+<p><strong>&quot;Роли&quot;</strong> - список состава ролей для режима &quot;Произвольные&quot;.</p>
+</li>
+<li>
+<p><strong>&quot;Комментарий&quot;</strong> - произвольный текст комментария настройки.</p>
+</li>
+</ul>
+<h3 id="%D0%BA%D0%BE%D0%BD%D1%84%D0%B8%D0%B3%D1%83%D1%80%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D1%8B%D0%B5-%D0%B5%D0%B4%D0%B8%D0%BD%D0%B8%D1%86%D1%8B">Конфигурационные единицы</h3>
+<figure>
+  <img src="img/image-13.png">
+  <figcaption>Форма "Конфигурационные единицы"</figcaption>
+</figure>
+<h3 id="%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B8-%D1%81%D0%B5%D1%80%D0%B2%D0%B5%D1%80%D0%BE%D0%B2">Настройки серверов</h3>
+<figure>
+  <img src="img/image-14.png">
+  <figcaption>Форма "Настройки серверов"</figcaption>
+</figure>
+<h3 id="%D1%81%D0%BE%D0%BE%D1%82%D0%B2%D0%B5%D1%82%D1%81%D1%82%D0%B2%D0%B8%D0%B5-%D0%BF%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D1%89%D0%B8%D0%BA%D0%B0-%D0%BA%D0%BE%D0%BD%D1%84%D0%B8%D0%B3%D1%83%D1%80%D0%B0%D1%86%D0%B8%D0%B8">Соответствие поставщика конфигурации</h3>
+<figure>
+  <img src="img/image-15.png">
+  <figcaption>Форма "Соответствие поставщика конфигурации"</figcaption>
+</figure>
+<h3 id="%D0%BF%D0%B5%D1%80%D0%B5%D0%BC%D0%B5%D0%BD%D0%BD%D1%8B%D0%B5">Переменные</h3>
+<figure>
+  <img src="img/image-16.png">
+  <figcaption>Форма "Переменные"</figcaption>
+</figure>
+<h3 id="%D1%88%D0%B0%D0%B1%D0%BB%D0%BE%D0%BD%D1%8B">Шаблоны</h3>
+<figure>
+  <img src="img/image-17.png">
+  <figcaption>Форма "Шаблоны"</figcaption>
+</figure>
+<h2 id="%D0%BF%D0%BE%D0%B4%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0-%D0%BB%D0%BE%D0%B3%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D0%BE%D0%B2">Подсистема логирования сервисов</h2>
+<p>В сервисе реализована подсистема логирования событий http-запросов, использующий  стандартный журнал регистрации информационной базы 1С. Имя события  регистрации содержит url вызываемого метода http-запроса. Дополнительно в имени события введен префикс для возможности разделения данных записей событий в общем журнале регистрации базы. Возможны три варианта независимой записи регистрации события:</p>
+<ul>
+<li>&quot;DEV&quot; – префикс регистрации событий разработки (отладки).</li>
+<li>&quot;OPS&quot; – префикс регистрации событий эксплуатации.</li>
+<li>Отсутствие префикса – регистрация всех остальных событий.</li>
+</ul>
+<blockquote>
+<p>Примечание. В текущей версии сервиса логирование событий эксплуатации реализовано частично, только для метода создания служебного пользователя.</p>
+</blockquote>
+<p>Функциональность и настройка регистрации событий разработки полностью определяется реализацией конкретного http-сервиса. Как правило, используется множественная запись событий регистрации для каждого отдельного вызова http-запроса.</p>
+<p>События эксплуатации всегда регистрируют только одну запись на каждый вызов http-запроса. Для управления используются стандартные настройки журнала регистрации. Для доступа к настройкам необходимо запустить базу сервиса в режиме конфигуратора и  открыть через меню &quot;Администрирование – Настройки журнала регистрации&quot;. При этом,  настройка &quot;Не регистрировать&quot; отключает регистрацию любых событий в журнале регистрации в базе, в том числе событий эксплуатации.</p>
+<figure>
+  <img src="img/image4.png">
+  <figcaption>Форма "Настройка журнала регистрации" в режиме конфигуратора</figcaption>
+</figure>
+<p>Дополнительно записи событий эксплуатации распределены по диапазону кодов завершения между стандартными уровнями журнала регистрации:</p>
+<ul>
+<li><strong>&quot;Ошибки&quot;</strong> – коды завершения ошибок, на текущий момент соответствует
+диапазону <strong>0-2299</strong>.</li>
+<li><strong>&quot;Предупреждения&quot;</strong> – коды завершения предупреждений, на текущий момент соответствует диапазону <strong>3100-3399</strong>.</li>
+<li><strong>&quot;Информация&quot;</strong> – коды успешного завершения, на текущий момент соответствует диапазону <strong>4300-4399</strong>.</li>
+<li><strong>&quot;Примечания&quot;</strong> – не используется в событиях эксплуатации. Является значением по умолчанию для событий без указания уровня регистрации. Есть возможность отдельного отключения данного уровня в составах настроек журнала регистрации.</li>
+</ul>
+<p>Запись событий эксплуатации производится в поле &quot;Комментарий&quot; журнала регистрации в формате <code>json</code>. Пример:</p>
+<pre class="hljs"><code><div>{
+	<span class="hljs-attr">"request"</span>: {
+		<span class="hljs-attr">"headers"</span>: {
+			<span class="hljs-attr">"Host"</span>: <span class="hljs-string">"192.168.62.6"</span>,
+			<span class="hljs-attr">"Content-Length"</span>: <span class="hljs-string">"0"</span>,
+			<span class="hljs-attr">"Content-Type"</span>: <span class="hljs-string">"***"</span>,
+			<span class="hljs-attr">"Connection"</span>: <span class="hljs-string">"Keep-Alive"</span>,
+			<span class="hljs-attr">"User-Agent"</span>: <span class="hljs-string">"Apache-HttpClient/4.5.5 (Java/16.0.2)"</span>,
+			<span class="hljs-attr">"Accept-Encoding"</span>: <span class="hljs-string">"gzip,deflate"</span>,
+			<span class="hljs-attr">"X-Forwarded-For"</span>: <span class="hljs-string">"10.168.71.104"</span>,
+			<span class="hljs-attr">"X-Token"</span>: <span class="hljs-string">"***"</span>
+		},
+		<span class="hljs-attr">"url_parameters"</span>: {
+			<span class="hljs-attr">"configbaseid"</span>: <span class="hljs-string">"m.zhananov.empty.1741"</span>,
+			<span class="hljs-attr">"dbservid"</span>: <span class="hljs-string">"***"</span>
+		},
+		<span class="hljs-attr">"request_parameters"</span>: <span class="hljs-literal">null</span>,
+		<span class="hljs-attr">"request_body"</span>: <span class="hljs-literal">null</span>
+	},
+	<span class="hljs-attr">"response"</span>: {
+		<span class="hljs-attr">"headers"</span>: {
+			<span class="hljs-attr">"X-Extended-Code"</span>: <span class="hljs-string">"4300"</span>,
+			<span class="hljs-attr">"Content-Type"</span>: <span class="hljs-string">"***"</span>
+		},
+		<span class="hljs-attr">"http_code"</span>: <span class="hljs-number">200</span>,
+		<span class="hljs-attr">"response_body"</span>: {
+			<span class="hljs-attr">"code"</span>: <span class="hljs-number">4300</span>,
+			<span class="hljs-attr">"details"</span>: <span class="hljs-string">"Пользователь успешно создан"</span>,
+			<span class="hljs-attr">"result"</span>: [
+				{
+					<span class="hljs-attr">"user_id"</span>: <span class="hljs-string">"f25f2260-e4d9-4960-8e03-fcd9da5f06b3"</span>,
+					<span class="hljs-attr">"user_name"</span>: <span class="hljs-string">"admin"</span>
+				}
+			]
+		}
+	}
+}
+</div></code></pre>
+<p>Таким образом, в стандартных инструментах 1С по работе с журналом регистрации есть возможность дополнительно настраивать отборы по префиксу имени события, диапазону кодов завершения косвенно через уровни события и вхождению произвольного фрагмента текста из комментария. Пример:</p>
+<figure>
+  <img src="img/image5.png">
+  <figcaption>Форма "Журнала регистрации" с настройкой отбора в режиме конфигуратора</figcaption>
+</figure>
+<figure>
+  <img src="img/image6.png">
+  <figcaption>Форма "Журнала регистрации" с настройкой отбора в режиме предприятия</figcaption>
+</figure>
+<p>В регистрации событий эксплуатации используется механизм автоматической замены на маску <code>&quot;***&quot;</code> отдельных полей данных в формате <code>json</code> из &quot;Комментария&quot;. Функционал в первую очередь ориентирован на скрытие секретных данных значений (паролей, токенов и т.п.) перед записью события в журнал регистрации. На текущий момент обрабатываются следующие поля данных события в формате <code>json</code>:</p>
+<ul>
+<li><strong>&quot;request&quot;</strong>:
+<ul>
+<li><strong>&quot;headers&quot;</strong> – обрабатывается с учетом регистра строки имени поля.</li>
+<li><strong>&quot;url_parameters&quot;</strong> – обрабатывается с учетом регистра строки имени поля.</li>
+<li><strong>&quot;request_parameters&quot;</strong> – обрабатывается с учетом регистра строки имени поля.</li>
+<li><strong>&quot;request_body&quot;</strong> – обрабатывается с учетом регистра строки имени поля, если содержит строку в формате <code>json</code>.</li>
+</ul>
+</li>
+<li><strong>&quot;response&quot;</strong>:
+<ul>
+<li><strong>&quot;headers&quot;</strong> – обрабатывается с учетом регистра строки имени поля.</li>
+<li><strong>&quot;response_body&quot;</strong> – обрабатывается с учетом регистра строки имени поля, если содержит строку в формате <code>json</code>.</li>
+</ul>
+</li>
+</ul>
+<p>Для включения механизма замены необходимо заполнить имена полей. Помеченные на удаление имена полей не участвуют в замене. Таким образом, пустой список или помеченные на удаление весь список – отключают механизм замены. Поиск имен полей регистрозависимый. Замена значений производится только по найденным полям.</p>
+<p>Для заполнения имен полей замены необходимо запустить базу сервиса в режиме предприятия, открыть форму списка &quot;Поля автозамены&quot; из раздела &quot;Логирование&quot;. В форме списке можно использовать быстрый фильтр отбора по признаку пометки удаления. Перед записью происходит проверка уникальности имени поля с учетом регистра строки. А также проверка имени поля на отсутствие пустой строки и обязательное содержание печатаемых символов. Для более удобного представления в форме списка, имена полей, содержащие символы пробела, визуально заменяются символом <code>&quot;•&quot;</code> (код символа 7).</p>
+<figure>
+  <img src="img/image7.png">
+  <figcaption>Форма настройки "Поля автозамены" с примером имени поля, которое содержит символы "пробела"  </figcaption>
+</figure>
+
+</body>
+</html>
