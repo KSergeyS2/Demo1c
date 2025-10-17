@@ -7,10 +7,10 @@ create or replace function public.get_application_version()
 	as $body$
 		begin
 			return jsonb_pretty(jsonb_build_object(
-				'version_string', '1.0.9.1',
+				'version_string', '1.1.0.1',
 				'release', 1,
-				'subrelease', 0,
-				'version', 9,
+				'subrelease', 1,
+				'version', 0,
 				'build', 1
 			));
 		end;
@@ -353,6 +353,7 @@ create or replace function public.update_infobase_app_db_server_by_ib_id(
 		declare
 			exception_message text;
 			exception_sql_state text;
+			empty_array varchar[] = '{}';
 			app_srv_type int;
 			db_srv_type int;
 			server_id int;
@@ -372,7 +373,7 @@ create or replace function public.update_infobase_app_db_server_by_ib_id(
 					'code', 2204, -- НеНайденоОшибка
 					'details', 'Can''t find infobase, id is empty',
 					'inner_error', null,
-					'result', null));
+					'result', empty_array));
 			end if;
 
 			in_new_app_server_name = lower(in_new_app_server_name);
@@ -383,7 +384,7 @@ create or replace function public.update_infobase_app_db_server_by_ib_id(
 					'code', 2200, -- НекорректныйЗапрос
 					'details', 'At least one server should be specified',
 					'inner_error', null,
-					'result', null));
+					'result', empty_array));
 			end if;
 			app_srv_type = server_type('application_server');
 			db_srv_type = server_type('database_server');
@@ -401,7 +402,7 @@ create or replace function public.update_infobase_app_db_server_by_ib_id(
 						'code', 2204, -- НеНайденоОшибка
 						'details', 'Application server not found', 
 						'inner_error', null,
-						'result', null));
+						'result', empty_array));
 				end if;
 			end if;
 
@@ -418,7 +419,7 @@ create or replace function public.update_infobase_app_db_server_by_ib_id(
 						'code', 2204, -- НеНайденоОшибка
 						'details', 'Database server not found', 
 						'inner_error', null,
-						'result', null));
+						'result', empty_array));
 				end if;
 			end if;
 
@@ -442,7 +443,7 @@ create or replace function public.update_infobase_app_db_server_by_ib_id(
 						'code', 2200, -- НекорректныйЗапрос
 						'details', 'The application server and the database server of an infobase must be in the same namespace',
 						'inner_error', null,
-						'result', null));
+						'result', empty_array));
 				end if;
 
 				update public.infobases 
@@ -455,7 +456,7 @@ create or replace function public.update_infobase_app_db_server_by_ib_id(
 						'code', 2200, -- НекорректныйЗапрос
 						'details', 'The application server and the database server of an infobase must be in the same namespace',
 						'inner_error', null,
-						'result', null));
+						'result', empty_array));
 				end if;
 
 				update public.infobases set application_server = app_srv_id where id = in_ib_id;
@@ -466,7 +467,7 @@ create or replace function public.update_infobase_app_db_server_by_ib_id(
 						'code', 2200, -- НекорректныйЗапрос
 						'details', 'The application server and the database server of an infobase must be in the same namespace',
 						'inner_error', null,
-						'result', null));
+						'result', empty_array));
 				end if;
 				update public.infobases set database_server = db_srv_id where id = in_ib_id;
 			end if;
@@ -476,14 +477,14 @@ create or replace function public.update_infobase_app_db_server_by_ib_id(
 					'code', 2204, -- НеНайденоОшибка
 					'details', format('Can''t find infobase id %L', in_ib_id),
 					'inner_error', null,
-					'result', null));
+					'result', empty_array));
 			end if;
 
 			return jsonb_pretty(jsonb_build_object(
-				'code', 4302, -- Обновлено
+				'code', 4300, -- Обновлено
 				'details', null, 
 				'inner_error', null,
-				'result', null));
+				'result', empty_array));
 		exception
 			when others then    
 				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
@@ -492,7 +493,7 @@ create or replace function public.update_infobase_app_db_server_by_ib_id(
 					'details', null,
 					'inner_error', format('sql_state = %s; exception_message = %s;', 
 						exception_sql_state, exception_message),
-					'result', null));
+					'result', empty_array));
 		end;
 	$body$;
 
@@ -796,14 +797,14 @@ create or replace function public.set_setting(
 	$body$;
 
 create or replace function public.agent_heartbeat(
-		in_task_id integer, 
-		in_event_timestamp timestamp)
+		in_task_id integer)
 	returns text
 	language 'plpgsql'
 	as $body$
 		declare
 			exception_message text;
 			exception_sql_state text;
+			empty_array varchar[] = '{}';
 		begin
 			-- TODO: rework using INSERT with exception on FK instead of select + insert
 			if not exists(select id from public.tasks_in_progress as tip where tip.id = in_task_id) then
@@ -811,15 +812,15 @@ create or replace function public.agent_heartbeat(
 					'code', 2204, -- НеНайденоОшибка
 					'details', concat('Can''t find task with id ', in_task_id), 
 					'inner_error', null,
-					'result', null));
+					'result', empty_array));
 			end if;
 
-			insert into public.heartbeat values (in_task_id, in_event_timestamp);
+			insert into public.heartbeat values (in_task_id, current_timestamp);
 			return jsonb_pretty(jsonb_build_object(
-					'code', 4301, -- Создано
+					'code', 4300, -- УспешноеВыполнение
 					'details', null, 
 					'inner_error', null,
-					'result', null));
+					'result', empty_array));
 		exception 
 			when others then    
 				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
@@ -828,7 +829,7 @@ create or replace function public.agent_heartbeat(
 					'details', null,
 					'inner_error', format('sql_state = %s; exception_message = %s;', 
 						exception_sql_state, exception_message),
-					'result', null));
+					'result', empty_array));
 		end;
 	$body$;
 
@@ -1452,24 +1453,25 @@ create or replace function public.unsubscribe(
 			exception_message text;
 			exception_sql_state text;
 			exception_detail text;
+			empty_array varchar[] = '{}';
 			modified_subscription record = null;
 		begin
 			update public.subscriptions as sub set is_active = false, updated = current_timestamp 
 			from public.infobases as ib where sub.infobase = ib.id and ib.external_id = in_external_id 
-			returning sub.id, sub.client, sub.infobase, sub.created, sub.updated, sub.is_active, in_external_id as ib_id 
-				into modified_subscription;
+			returning sub.id, in_external_id as ib_id, sub.client, sub.infobase, sub.created, sub.updated, sub.is_active, 
+				sub.priority_update_ban_till into modified_subscription;
 
 			if not found then
 			return jsonb_pretty(jsonb_build_object(
 				'code', 2204, -- НеНайденоОшибка
 				'details', format('Can''t find subscription with external id %L', in_external_id),
-				'result', null));
+				'result', empty_array));
 			end if;
 
 			return jsonb_pretty(jsonb_build_object(
-				'code', 4302, -- Обновлено
+				'code', 4300,  --УспешноеВыполнение
 				'details', null, 
-				'result', row_to_json(modified_subscription)));
+				'result', array_agg(row_to_json(modified_subscription))));
 		exception
 			when others then
 				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate,
@@ -1480,7 +1482,7 @@ create or replace function public.unsubscribe(
 					'sql_state', exception_sql_state,
 					'exception_message', exception_message,
 					'exception_detail', exception_detail),
-				'result', null));
+				'result', empty_array));
 		end;
 	$body$;
 
@@ -2105,6 +2107,7 @@ create or replace function public.update_infobase_app_db_server(
 		declare
 			exception_message text;
 			exception_sql_state text;
+			empty_array varchar[] = '{}';
 			ib_id int;
 		begin
 			select id into ib_id from public.infobases where external_id = in_external_id;
@@ -2119,7 +2122,7 @@ create or replace function public.update_infobase_app_db_server(
 					'details', null,
 					'inner_error', format('sql_state = %s; exception_message = %s;', 
 						exception_sql_state, exception_message),
-					'result', null));
+					'result', empty_array));
 		end;
 	$body$;
 
@@ -2133,6 +2136,7 @@ create or replace function public.update_infobase_app_db_server_by_name(
 		declare
 			exception_message text;
 			exception_sql_state text;
+			empty_array varchar[] = '{}';
 			ib_id int;
 		begin
 			select id into ib_id from public.infobases where name = in_infobase_name;
@@ -2147,7 +2151,7 @@ create or replace function public.update_infobase_app_db_server_by_name(
 					'details', null,
 					'inner_error', format('sql_state = %s; exception_message = %s;', 
 						exception_sql_state, exception_message),
-					'result', null));
+					'result', empty_array));
 		end;
 	$body$;
 
