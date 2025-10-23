@@ -196,6 +196,7 @@ create index on public.tasks using btree (has_failed);
 create index on public.tasks using btree (id, agent);
 create index on public.tasks using btree (id, agent_host);
 create index on public.tasks using btree (id, has_failed);
+create index tasks_infobase_created_desc_idx on public.tasks using btree (infobase, created desc);
 
 create table tasks_in_progress
 (

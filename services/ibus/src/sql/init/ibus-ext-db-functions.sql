@@ -1102,6 +1102,190 @@ create or replace function public.get_subscriptions(
 		end;
 	$body$;
 
+create or replace function public.get_subscriptions_filter(
+		in_client_sid varchar(60) = null,
+		in_external_id uuid = null)
+	returns text
+	language 'plpgsql'
+	as $body$
+		declare
+			exception_message text;
+			exception_sql_state text;
+			empty_array varchar[] = '{}';
+		begin
+
+			if in_client_sid is not null and in_external_id is not null then
+				return jsonb_pretty(jsonb_build_object(
+					'code', 2201,
+					'details', null, 
+					'inner_error', null,
+					'result', empty_array));
+			end if;
+			
+			create temp table result_rows on commit drop as 
+			with all_rows as not materialized (
+				select
+					ib.name as infobase_name,
+					ib.external_id as ib_id,
+					cl.sid as client_id,
+					srv_app.name as application_server,
+					conf.internal_name as configuration_internal_name,
+					conf.name as configuration_name,
+					format('%s.%s.%s.%s', cv.release, cv.subrelease, cv.version, cv.build ) as configuration_version,
+					case sub.is_active
+						when true then 'active'
+						when false then 'not_active'
+						else 'does_not_exist'
+					end as subscription_state,
+					to_char(sub.created, 'YYYY-MM-DD HH24:MI:SS') as subscription_created,
+					to_char(sub.updated, 'YYYY-MM-DD HH24:MI:SS') as subscription_updated
+				from public.infobases as ib
+					inner join public.clients as cl on cl.id = ib.client
+					left join public.servers as srv_app on srv_app.id = ib.application_server
+					left join public.configurations as conf on conf.id = ib.configuration
+					left join public.configuration_versions as cv on cv.id = ib.version
+					left join public.subscriptions as sub on sub.infobase = ib.id
+				)
+			select * from all_rows where in_client_sid is null and in_external_id is null
+			union all
+			select * from all_rows where in_client_sid is not null and all_rows.client_id = in_client_sid
+			union all
+			select * from all_rows where in_external_id is not null and all_rows.ib_id = in_external_id;
+
+			if exists(select 1 from result_rows limit 1) then
+				return jsonb_pretty(jsonb_build_object(
+					'code', 4300,
+					'details', null, 
+					'inner_error', null,
+					'result', (select array_agg(result_rows) from result_rows)));
+			else 
+				return jsonb_pretty(jsonb_build_object(
+					'code', 4300,
+					'details', null, 
+					'inner_error', null,
+					'result', empty_array));
+			end if;
+
+		exception
+			when others then    
+				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
+				return jsonb_pretty(jsonb_build_object(
+					'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
+					'details', null,
+					'inner_error', format('sql_state = %s; exception_message = %s;', 
+						exception_sql_state, exception_message),
+					'result', empty_array));
+		end;
+	$body$;
+
+create or replace function public.get_last_update_state_filter(
+		in_client_sid varchar(60) = null,
+		in_external_id uuid = null,
+		in_all_infobases boolean = false)
+	returns text
+	language 'plpgsql'
+	as $body$
+		declare
+			exception_message text;
+			exception_sql_state text;
+			empty_array varchar[] = '{}';
+		begin
+
+			if in_client_sid is not null and in_external_id is not null then
+				return jsonb_pretty(jsonb_build_object(
+					'code', 2201,
+					'details', null, 
+					'inner_error', null,
+					'result', empty_array));
+			elseif in_client_sid is null and in_external_id is null then
+				create temp table result_rows on commit drop as 
+				with tasks_last as (
+					select distinct on(t.infobase) t.infobase, t.created, t.has_failed 
+					from public.tasks as t order by t.infobase, t.created desc
+					), all_rows as not materialized (
+					select
+						sub.is_active,
+						ib.external_id as ib_id,
+						case sub.is_active
+							when true then 'active'
+							when false then 'not_active'
+							else 'does_not_exist'
+						end as subscription_state,
+						t.created as last_update_date,
+						t.has_failed as last_update_successful
+					from public.infobases as ib
+						inner join public.clients as cl on cl.id = ib.client
+						left join public.subscriptions as sub on sub.infobase = ib.id
+						left join tasks_last as t on t.infobase = ib.id
+					)
+				select ib_id, subscription_state, last_update_date, last_update_successful from all_rows 
+				where in_all_infobases = true
+				union all
+				select ib_id, subscription_state, last_update_date, last_update_successful from all_rows 
+				where in_all_infobases = false and all_rows.is_active = true;
+			else
+				create temp table result_rows on commit drop as 
+				with ibases as not materialized (
+					select ib.id, cl.sid, ib.external_id, sub.is_active
+					from public.infobases as ib 
+						inner join public.clients as cl on cl.id = ib.client
+						left join public.subscriptions as sub on sub.infobase = ib.id
+					), all_rows as (
+					select * from ibases 
+					where in_client_sid is not null and ibases.sid = in_client_sid and in_all_infobases = true
+					union all
+					select * from ibases 
+					where in_client_sid is not null and ibases.sid = in_client_sid and in_all_infobases = false 
+						and ibases.is_active = true
+					union all
+					select * from ibases 
+					where in_external_id is not null and ibases.external_id = in_external_id and in_all_infobases = true
+					union all
+					select * from ibases 
+					where in_external_id is not null and ibases.external_id = in_external_id and in_all_infobases = false 
+						and ibases.is_active = true
+					)
+				select distinct on(ib.id)
+					ib.external_id as ib_id,
+					case ib.is_active
+						when true then 'active'
+						when false then 'not_active'
+						else 'does_not_exist'
+					end as subscription_state,
+					to_char(t.created, 'YYYY-MM-DD HH24:MI:SS') as last_update_date,
+					t.has_failed as last_update_successful
+				from all_rows as ib
+					left join public.tasks as t on t.infobase = ib.id
+				order by 
+					ib.id, t.created desc;
+			end if;
+
+			if exists(select 1 from result_rows limit 1) then
+				return jsonb_pretty(jsonb_build_object(
+					'code', 4300,
+					'details', null, 
+					'inner_error', null,
+					'result', (select array_agg(result_rows) from result_rows)));
+			else 
+				return jsonb_pretty(jsonb_build_object(
+					'code', 4300,
+					'details', null, 
+					'inner_error', null,
+					'result', empty_array));
+			end if;
+
+		exception
+			when others then    
+				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
+				return jsonb_pretty(jsonb_build_object(
+					'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
+					'details', null,
+					'inner_error', format('sql_state = %s; exception_message = %s;', 
+						exception_sql_state, exception_message),
+					'result', empty_array));
+		end;
+	$body$;
+
 create or replace function public.get_update_history(
 		in_external_id uuid)
 	returns text
