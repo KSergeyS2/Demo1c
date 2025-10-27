@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>user-guide-ibus.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="ibus-infobase-update-management-service">IBUS (Infobase Update Management Service)</h1>
+<p>Руководство пользователя</p>
+<p>2025</p>
+<h2 id="%D0%BE%D0%B3%D0%BB%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5">Оглавление</h2>
+<ul>
+<li><a href="#ibus-infobase-update-management-service">IBUS (Infobase Update Management Service)</a>
+<ul>
+<li><a href="#%D0%BE%D0%B3%D0%BB%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5">Оглавление</a></li>
+<li><a href="#%D0%BE%D0%B1%D0%B7%D0%BE%D1%80-%D0%B2%D0%BE%D0%B7%D0%BC%D0%BE%D0%B6%D0%BD%D0%BE%D1%81%D1%82%D0%B5%D0%B9-%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D1%8B">Обзор возможностей программы</a></li>
+<li><a href="#%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B">Начало работы</a>
+<ul>
+<li><a href="#%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0-%D0%BF%D0%BE%D0%B4%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%B8%D1%8F-%D0%B2%D0%BD%D0%B5%D1%88%D0%BD%D0%B5%D0%B3%D0%BE-%D0%B8%D1%81%D1%82%D0%BE%D1%87%D0%BD%D0%B8%D0%BA%D0%B0-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85">Настройка подключения внешнего источника данных</a></li>
+<li><a href="#%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0-%D0%BF%D0%B0%D1%80%D0%B0%D0%BC%D0%B5%D1%82%D1%80%D0%BE%D0%B2-%D0%B0%D1%83%D1%82%D0%B5%D0%BD%D1%82%D0%B8%D1%84%D0%B8%D0%BA%D0%B0%D1%86%D0%B8%D0%B8-%D0%B8-%D0%B3%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D1%82%D0%BE%D0%BA%D0%B5%D0%BD%D0%BE%D0%B2">Настройка параметров аутентификации и генерация токенов</a></li>
+<li><a href="#%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0-%D1%82%D0%B0%D0%B9%D0%BC-%D0%B0%D1%83%D1%82%D0%BE%D0%B2-%D0%BF%D1%80%D0%B8-%D0%B2%D1%8B%D0%B4%D0%B0%D1%87%D0%B5-%D0%B7%D0%B0%D0%B4%D0%B0%D0%BD%D0%B8%D0%B9">Настройка тайм-аутов при выдаче заданий</a></li>
+<li><a href="#%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0-%D0%BF%D0%B5%D1%80%D0%B8%D0%BE%D0%B4%D0%BE%D0%B2-%D1%85%D1%80%D0%B0%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F-%D0%B8%D1%81%D1%82%D0%BE%D1%80%D0%B8%D0%B8-%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F">Настройка периодов хранения истории обновления</a></li>
+<li><a href="#%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B8-%D0%B8%D0%BD%D1%82%D0%B5%D0%B3%D1%80%D0%B0%D1%86%D0%B8%D0%B9">Настройки интеграций</a></li>
+</ul>
+</li>
+<li><a href="#%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%B9-%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D1%84%D0%B5%D0%B9%D1%81">Пользовательский интерфейс</a>
+<ul>
+<li><a href="#%D1%84%D0%BE%D1%80%D0%BC%D0%B0-%D1%81%D0%BF%D0%B8%D1%81%D0%BE%D0%BA-%D1%80%D0%B5%D1%81%D1%83%D1%80%D1%81%D0%BE%D0%B2">Форма Список ресурсов</a></li>
+<li><a href="#%D1%84%D0%BE%D1%80%D0%BC%D0%B0-%D0%B0%D0%BA%D1%82%D0%B8%D0%B2%D0%BD%D1%8B%D0%B5-%D0%B7%D0%B0%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F">Форма Активные задания</a></li>
+<li><a href="#%D1%84%D0%BE%D1%80%D0%BC%D0%B0-%D0%BA%D0%BE%D0%BD%D1%84%D0%B8%D0%B3%D1%83%D1%80%D0%B0%D1%86%D0%B8%D0%B8">Форма Конфигурации</a></li>
+<li><a href="#%D1%84%D0%BE%D1%80%D0%BC%D0%B0-%D0%BF%D0%BE%D0%B4%D0%BF%D0%B8%D1%81%D0%BA%D0%B8">Форма Подписки</a></li>
+<li><a href="#%D1%84%D0%BE%D1%80%D0%BC%D0%B0-%D1%81%D0%BF%D0%B8%D1%81%D0%BE%D0%BA-%D0%B0%D0%B3%D0%B5%D0%BD%D1%82%D0%BE%D0%B2-%D0%B8-%D1%85%D0%BE%D1%81%D1%82%D0%BE%D0%B2">Форма Список агентов и хостов</a></li>
+<li><a href="#%D1%84%D0%BE%D1%80%D0%BC%D0%B0-%D1%81%D0%BF%D0%B8%D1%81%D0%BE%D0%BA-%D1%82%D0%B8%D0%BF%D0%BE%D0%B2-%D1%81%D0%B5%D1%80%D0%B2%D0%B5%D1%80%D0%BE%D0%B2">Форма Список типов серверов</a></li>
+<li><a href="#%D0%BE%D1%82%D1%87%D0%B5%D1%82-%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D0%B7%D0%B0%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F%D0%BC-%D0%B7%D0%B0-%D0%BF%D0%B5%D1%80%D0%B8%D0%BE%D0%B4">Отчет Информация по заданиям за период</a></li>
+<li><a href="#%D0%BC%D0%B5%D1%85%D0%B0%D0%BD%D0%B8%D0%B7%D0%BC-%D0%BB%D0%BE%D0%B3%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D0%BE%D0%B2">Механизм логирования сервисов</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="%D0%BE%D0%B1%D0%B7%D0%BE%D1%80-%D0%B2%D0%BE%D0%B7%D0%BC%D0%BE%D0%B6%D0%BD%D0%BE%D1%81%D1%82%D0%B5%D0%B9-%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D1%8B">Обзор возможностей программы</h2>
+<p>IBUS -- это сервис управления автоматическим обновлением информационных
+баз.</p>
+<p><strong>Основные возможности сервиса включают в себя:</strong></p>
+<ol>
+<li>Выдачу заданий на обновления информационных баз клиента.</li>
+<li>Управление подписками.</li>
+<li>Управление ресурсами системы для контроля количества выдаваемых
+заданий.</li>
+<li>Управление конфигурациями и версиями.</li>
+<li>Мониторинг работы системы с помощью отчетов.</li>
+</ol>
+<p>Обновление информационных баз происходит по подписке. В подписке
+указываются основные свойства: информация о клиенте, информация об
+информационной базе, которую требуется обновить. Подписки регистрируются
+при помощи HTTP интерфейса.</p>
+<p>Администратор может настраивать ресурсы, которыми оперирует сервис для
+выдачи заданий на обновление: менять приоритет у ресурса, количество
+одновременно запускаемых заданий в рамках ресурса, или полностью
+исключать данный ресурс из выборки. В качестве ресурса выступают
+сервера: СУБД, приложения, гипервизор серверов СУБД.</p>
+<p>Также у администратора есть возможность управлять целевыми версиями в
+рамках конфигурации, на которые требуется обновить базу клиентов. С
+помощью отчетов администратор может увидеть текущую ситуацию по
+заданиями и историю обновлений за период.</p>
+<h2 id="%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B">Начало работы</h2>
+<p>Для начала работы с сервисом необходимо выполнить следующие действия:</p>
+<ol>
+<li>Создать настройку подключения внешнего источника данных.</li>
+<li>Создать настройку параметров аутентификации и сгенерировать токены
+для работы с хостами.</li>
+</ol>
+<p>Рассмотрим каждый пункт подробнее.</p>
+<h3 id="%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0-%D0%BF%D0%BE%D0%B4%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%B8%D1%8F-%D0%B2%D0%BD%D0%B5%D1%88%D0%BD%D0%B5%D0%B3%D0%BE-%D0%B8%D1%81%D1%82%D0%BE%D1%87%D0%BD%D0%B8%D0%BA%D0%B0-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85">Настройка подключения внешнего источника данных</h3>
+<p>Данная настройка используется для подключения к базе данных, в рамках
+которой будут храниться данные сервиса. Для выполнения этой задачи
+необходимо перейти в раздел «Администрирование» → «Настройки внешних
+источников данных» → «Создать».</p>
+<figure>
+  <img src="img/image-1.png">
+  <figcaption>Форма "Настройка внешнего источника данных"</figcaption>
+</figure>
+<p><strong>Необходимо заполнить основные параметры:</strong></p>
+<ol>
+<li>Имя внешнего источника (выбрать из выпадающего списка)</li>
+<li>Сервер (сервер СУБД)</li>
+<li>Порт (порт, на котором работает СУБД)</li>
+<li>База данных (имя базы данных)</li>
+<li>Драйвер (драйвер для подключения к СУБД)</li>
+<li>Тип СУБД</li>
+<li>Учетная запись</li>
+</ol>
+<p>При необходимости, проверить соединение с базой данных командой
+«Проверить подключение».</p>
+<h3 id="%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0-%D0%BF%D0%B0%D1%80%D0%B0%D0%BC%D0%B5%D1%82%D1%80%D0%BE%D0%B2-%D0%B0%D1%83%D1%82%D0%B5%D0%BD%D1%82%D0%B8%D1%84%D0%B8%D0%BA%D0%B0%D1%86%D0%B8%D0%B8-%D0%B8-%D0%B3%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D1%82%D0%BE%D0%BA%D0%B5%D0%BD%D0%BE%D0%B2">Настройка параметров аутентификации и генерация токенов</h3>
+<p>Для получения доступа к системе через API интерфейс необходимо
+сгенерировать ключ, который в дальнейшем будет использоваться для
+генерации токенов. Сам токен генерируется на основании ключ-фразы и
+имени хоста.</p>
+<p>Для генерации ключа необходимо указать ключ-фразу. Для этого необходимо
+перейти в раздел «Администрирование» → «Сервис» → «Общие настройки», и в
+появившейся форме выполнить команду «Создать ключ шифрования», или, если
+требуется, отредактировать уже введенный ранее ключ с помощью команды
+«Изменить ключ шифрования». Далее в появившейся форме ввести фразу для
+генерации ключа.</p>
+<figure>
+  <img src="img/image-2.png">
+  <figcaption>Форма "Общие настройки"</figcaption>
+</figure>
+<p>Для генерации токена необходимо в разделе «Токены» указать имя хоста и
+выполнить команду «Сгенерировать». В случае, если необходимо удалить
+токен, его можно выделить в таблице «Токены» и выполнить команду
+«Удалить».</p>
+<h3 id="%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0-%D1%82%D0%B0%D0%B9%D0%BC-%D0%B0%D1%83%D1%82%D0%BE%D0%B2-%D0%BF%D1%80%D0%B8-%D0%B2%D1%8B%D0%B4%D0%B0%D1%87%D0%B5-%D0%B7%D0%B0%D0%B4%D0%B0%D0%BD%D0%B8%D0%B9">Настройка тайм-аутов при выдаче заданий</h3>
+<p>Если в процессе обновления информационной базы возникает ошибка, система
+автоматически приостанавливает выдачу новых задач по данной базе до
+определённого момента времени. Расчёт этого времени выполняется с
+использованием трёх параметров, которые следует указать в разделе
+&quot;Настройки сервиса&quot; формы &quot;Общие настройки&quot;.</p>
+<p><strong>Перечень параметров:</strong></p>
+<ol>
+<li>Параметр &quot;Начальное значение тайм-аута запуска задания&quot;</li>
+<li>Параметр &quot;Максимальное значение тайм-аута запуска задания&quot;</li>
+<li>Параметр &quot;Множитель тайм-аута отсрочки&quot;</li>
+</ol>
+<p>Расчёт новой даты запуска задания в случае возникновения ошибки, до
+которой повторное задание выдано не будет, определяется по формуле:</p>
+<p><strong>Дата запуска = Текущая дата + Рассчитываемый интервал</strong></p>
+<p>Где <strong>«Рассчитываемый интервал»</strong> вычисляется по формуле:</p>
+<p><strong>Рассчитываемый интервал = Min (timeout_start_value *
+timeout_multiplier^(N - 1), timeout_max_value)</strong></p>
+<p>где:</p>
+<ul>
+<li><strong>timeout_start_value</strong> -- Начальное значение тайм-аута запуска
+задания.</li>
+<li><strong>timeout_multiplier</strong> -- Множитель тайм-аута отсрочки.</li>
+<li><strong>timeout_max_value</strong> -- Максимальное значение тайм-аута запуска
+задания.</li>
+<li><strong>N</strong> -- Количество накопленных ошибок после выдачи задания.</li>
+</ul>
+<p>В случае успешного обновления счётчик накопленных ошибок сбрасывается.</p>
+<p>В поля тайм-аута записывается значение типа интервал, более подробно
+ознакомиться с данным типом можно по ссылке:
+https://postgrespro.ru/docs/postgrespro/9.5/datatype-datetime#datatype-interval-input</p>
+<figure>
+  <img src="img/image-3.png">
+  <figcaption>Форма "Настройки сервера"</figcaption>
+</figure>
+<h3 id="%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0-%D0%BF%D0%B5%D1%80%D0%B8%D0%BE%D0%B4%D0%BE%D0%B2-%D1%85%D1%80%D0%B0%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F-%D0%B8%D1%81%D1%82%D0%BE%D1%80%D0%B8%D0%B8-%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F">Настройка периодов хранения истории обновления</h3>
+<p>В процессе обновления информационных баз, события обновления сохраняются
+в виде записей истории. События истории обновления разделяются на 4
+вида: ошибки обновления, задания обновления, этапы заданий и шаги
+этапов.</p>
+<p>Для автоматической очистки устаревшей истории обновления необходимо
+настроить расписание запуска регламентного задания «Очистка истории
+заданий» и установить параметры срока хранения истории, которые следует
+указать в разделе &quot;Период хранения истории&quot; формы &quot;Общие настройки&quot;.</p>
+<p><strong>Перечень параметров «Период хранения истории» в виде интервалов по
+видам:</strong></p>
+<ol>
+<li><strong>Параметр &quot;Ошибки&quot;</strong>. Не зависит от остальных событий истории.
+Описывает период хранения таблицы «update_history_errors». В
+определении срока хранения участвует поле «date» (дата события)
+таблицы «update_history_errors».</li>
+<li><strong>Параметр &quot;Задания&quot;</strong>. Отвечает за события первого уровня иерархии,
+описывает период хранения таблиц «tasks» и
+«update_history_task_events». При очистке этих таблиц также
+очищаются события второго («Этапы») и третьего («Шаги») уровней
+иерархии, что актуально, если период хранения в этой настройке будет
+указан меньше, чем в параметрах «Этапы» и «Шаги». Также при очистке
+записей «task» очищаются записи в других связанных таблицах по полю
+«id», в том числе и в таблице «update_history_errors». В определении
+срока хранения участвует самое максимальное значение полей «created»
+(дата создания) таблицы «task» и «date» (дата события) таблицы
+«update_history_task_events».</li>
+<li><strong>Параметр &quot;Этапы&quot;</strong>. Отвечает за события второго уровня иерархии,
+описывает период хранения таблиц «update_history_stages» и
+«update_history_stage_events». При очистке этих таблиц также
+очищаются события третьего («Шаги») уровня иерархии, что актуально,
+если период хранения в этой настройке будет указан меньше, чем в
+параметре «Шаги». В определении срока хранения участвует поле «date»
+(дата события) таблицы «update_history_stage_events».</li>
+<li><strong>Параметр &quot;Шаги&quot;</strong>. Отвечает за события третьего уровня («Шаги»)
+иерархии, описывает период хранения таблицы
+«update_history_step_events». Не имеет подчиненных событий истории.
+В определении срока хранения участвует поле «date» (дата события)
+таблицы «update_history_step_events».</li>
+</ol>
+<p>Минимальная дата срока хранения записей истории определяется по формуле:</p>
+<p><strong>Минимальная дата срока хранения = Текущая дата - Заданный интервал</strong></p>
+<p>При начальной установке, по умолчанию, устанавливается максимально
+большое значение настройки интервала периода хранения истории - 3650
+дней (около 10 лет примерно, т.к. значения интервала в днях не всегда
+может совпадать с значением интервала в формате годы, месяцы).
+Предполагается, что наиболее используемым форматом будет интервал в
+днях. Тем не менее, можно указывать интервал в другом допустимом
+формате, например, в виде: «2 years 6 mons 90 days 12:30:00».</p>
+<p>Более подробно ознакомиться с значением типа интервал можно по ссылке:
+https://postgrespro.ru/docs/postgrespro/9.5/datatype-datetime#datatype-interval-input</p>
+<h3 id="%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B8-%D0%B8%D0%BD%D1%82%D0%B5%D0%B3%D1%80%D0%B0%D1%86%D0%B8%D0%B9">Настройки интеграций</h3>
+<p>Агент обновления использует метод HTTP-сервиса IBUS для записи текущего
+состояния задания обновления информационной базы. Результат выполнения
+этого метода отправляет сообщение уведомления для сайта личного кабинета
+в виде HTTP запроса (при сценариях успешного обновления баз и удаления
+подписок обновления после ошибок агента). Для отправки данного сообщения
+уведомления необходимо заполнить параметры подключения к HTTP-сервису
+сайта. Интерфейс настроек данных параметров представлен в виде
+справочника «Настройки интеграции», где необходимо заполнить
+предопределенный элемент справочника «Сайт личного кабинета: отправка
+уведомлений».</p>
+<figure>
+  <img src="img/image-5.png">
+  <figcaption>Форма "Настройки интеграции"</figcaption>
+</figure>
+<h2 id="%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%B9-%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D1%84%D0%B5%D0%B9%D1%81">Пользовательский интерфейс</h2>
+<p>В данном разделе будут представлены основные формы для работы с сервисом
+в режиме Предприятие. Пользовательский интерфейс предусматривает вывод
+справочной информации о состоянии системы, отчётной информации,
+предоставляет возможность управления ресурсами, подписками и доступными
+конфигурациями.</p>
+<p><strong>Основные формы:</strong></p>
+<ul>
+<li><strong>Форма «Список ресурсов»</strong> -- предназначена для управления
+ресурсами сервиса, создание новых, редактирование текущих,
+управления количеством потоков и приоритетом при выдаче заданий.</li>
+<li><strong>Форма «Активные задания»</strong> -- показывает список активных заданий,
+выданных на обновление.</li>
+<li><strong>Форма «Конфигурации»</strong> -- предназначена для управления всеми
+конфигурациями с учётом их веток и версий, доступных в рамках
+сервиса.</li>
+<li><strong>Форма «Подписки»</strong> -- показывает все подписки на обновления
+информационных баз.</li>
+<li><strong>Форма «Агенты и хосты»</strong> -- показывает список всех агентов и
+хостов, доступных в рамках сервиса.</li>
+<li><strong>Отчет «Информация по заданиям за период»</strong> -- показывает
+информацию по обновлениям в рамках сервиса.</li>
+</ul>
+<p>Рассмотрим каждую форму подробнее.</p>
+<h3 id="%D1%84%D0%BE%D1%80%D0%BC%D0%B0-%D1%81%D0%B5%D1%80%D0%B2%D0%B5%D1%80%D1%8B%D1%80%D0%B5%D1%81%D1%83%D1%80%D1%81%D1%8B">Форма Серверы(Ресурсы)</h3>
+<p>Форма &quot;Серверы(Ресурсы)&quot; представляет собой структурированный перечень
+серверов различных типов, зарегистрированных в системе. На данный момент
+существует только один уровень иерархии, который предполагает подчинение
+между серверами типов &quot;dbms_hypervisor&quot; и &quot;database_server&quot;, где
+&quot;dbms_hypervisor&quot; является родительским элементом. Эта иерархическая
+организация также означает, что количество одновременных задач на
+обновление не должно превышать возможности гипервизора по количеству
+допустимых потоков, указанных в свойстве «Update thread limit».
+Настройки этого списка используются для фильтрации и установки
+приоритетов задач при обновлении информационных баз. На основании
+настроек данного списка происходит фильтрация и приоритизация при выдаче
+заданий на обновление информационных баз.</p>
+<p><strong>В списке для каждого сервера отображаются его основные
+характеристики:</strong></p>
+<ol>
+<li><strong>«Server type»</strong> -- типы доступных серверов. Доступно перечисление
+(«database_server», «file_server», «agent_host», «dbms_hypervizsor»,
+«application_hypervizsor», «application_server»).</li>
+<li><strong>«Update thread limit»</strong> -- максимальное количество потоков
+обновлений на сервер.</li>
+<li><strong>«Update priority»</strong> -- приоритет обновления (участвует в
+приоритизации выдачи заданий. Чем выше, тем приоритетней).</li>
+<li><strong>«Is available»</strong> -- определяет доступность сервера (участвует ли
+сервер в выдаче заданий).</li>
+<li><strong>«Id»</strong> -- уникальный числовой идентификатор сервера.</li>
+</ol>
+<p>Для доступа к форме «Серверы» необходимо перейти в пункт меню
+«Администрирование» → «Сервис» → «Серверы».</p>
+<figure>
+  <img src="img/image-6.png">
+  <figcaption>Форма "Серверы"</figcaption>
+</figure>
+<p>В форме списка «Список ресурсов» возможно создание нового ресурса,
+изменение существующего, изменение выделенных, а также отключение всех
+серверов из процесса обновления баз.</p>
+<p>Для создания нового ресурса необходимо в форме «Список ресурсов»
+выполнить команду «Создать ресурс», заполнить все обязательные поля и
+нажать кнопку «Записать».</p>
+<figure>
+  <img src="img/image-7.png">
+  <figcaption>Форма "Сервер"</figcaption>
+</figure>
+<p>Есть возможность редактирования основных свойств у ресурса. На данном
+этапе доступны такие поля как: «Is available», «Update priority»,
+«Update thread limit», «Owner». Также возможно редактирование группы
+выделенных ресурсов. Для группового изменения требуется выделить
+элементы, нажать кнопку контекстного меню «Изменить выделенные» и
+указать требуемые настройки.</p>
+<figure>
+  <img src="img/image-8.png">
+  <figcaption>Форма "Сервер"</figcaption>
+</figure>
+<p>Есть возможность отключения всех серверов от механизма выдачи заданий.
+Для этого в форме «Список ресурсов» предусмотрена команда «Отключить все
+сервера для обновлений». При активации ее фон списка становиться серым.</p>
+<pre class="hljs"><code><div>&lt;figure&gt;
+</div></code></pre>
+<p><code>&lt;img src=&quot;img/image-9.png&quot;&gt;</code>{=html}</p>
+<pre class="hljs"><code><div>&lt;figcaption&gt;
+</div></code></pre>
+<p>Пример выполнения команды &quot;Отключить все сервера для обновлений&quot;</p>
+<pre class="hljs"><code><div>&lt;/figcaption&gt;
+</div></code></pre>
+<pre class="hljs"><code><div>&lt;/figure&gt;
+</div></code></pre>
+<h3 id="%D1%84%D0%BE%D1%80%D0%BC%D0%B0-%D0%B0%D0%BA%D1%82%D0%B8%D0%B2%D0%BD%D1%8B%D0%B5-%D0%B7%D0%B0%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F">Форма Активные задания</h3>
+<p>Форма «Активные задания» показывает текущие активные задания на
+обновление информационных баз, выданные системой.</p>
+<p><strong>Основные поля:</strong></p>
+<ol>
+<li><strong>«Task id»</strong> -- уникальный числовой идентификатор задания.</li>
+<li><strong>«Agent host»</strong> -- сервер, на котором работает автоматизатор
+обновления.</li>
+<li><strong>«Application server»</strong> -- сервер 1С Предприятия, на котором
+располагается информационная база клиента.</li>
+<li><strong>«Database server»</strong> -- сервер СУБД, на котором находится
+информационная база клиента.</li>
+<li><strong>«Infobase name»</strong> -- имя базы клиента.</li>
+<li><strong>«Last heartbeat»</strong> -- дата и время последнего запроса от
+автоматизатора обновлений.</li>
+<li><strong>Task failed</strong> -- признак того, что в процессе обновления
+информационной базы возникли ошибки.</li>
+</ol>
+<p>Помимо этого на данной форме можно увидеть справочную информацию. В
+данной версии предусмотрен вывод количества активных заданий.</p>
+<pre class="hljs"><code><div>&lt;figure&gt;
+</div></code></pre>
+<p><code>&lt;img src=&quot;img/image-10.png&quot;&gt;</code>{=html}</p>
+<pre class="hljs"><code><div>&lt;figcaption&gt;
+</div></code></pre>
+<p>Форма &quot;Активные задания&quot;</p>
+<pre class="hljs"><code><div>&lt;/figcaption&gt;
+</div></code></pre>
+<pre class="hljs"><code><div>&lt;/figure&gt;
+</div></code></pre>
+<h3 id="%D1%84%D0%BE%D1%80%D0%BC%D0%B0-%D0%BA%D0%BE%D0%BD%D1%84%D0%B8%D0%B3%D1%83%D1%80%D0%B0%D1%86%D0%B8%D0%B8">Форма Конфигурации</h3>
+<p>Форма «Конфигурации» представляет собой трехуровневый список, состоящий
+из конфигураций, веток и версий.</p>
+<p><strong>Конфигурации</strong> -- справочная информация по конфигурациям 1С. На данном
+этапе недоступно для редактирования.</p>
+<p><strong>Состав полей:</strong></p>
+<ol>
+<li><strong>«Name»</strong> -- имя конфигурации от поставщика.</li>
+<li><strong>«Internal name»</strong> -- внутренние имя от поставщика для служебных
+целей.</li>
+<li><strong>«Update priority»</strong> -- используется при приоритизации заданий на
+обновление.</li>
+<li><strong>«Is available»</strong> -- признак доступности данной конфигурации.</li>
+</ol>
+<p><strong>Ветки</strong> -- в рамках одной конфигурации может присутствовать несколько
+ответвлений. В текущем варианте поддерживается работа с актуальной
+версией в рамках одной ветки. На данном этапе недоступно для
+редактирования.</p>
+<p><strong>Состав полей:</strong></p>
+<ol>
+<li><strong>«Name»</strong> -- имя конфигурации от поставщика.</li>
+<li><strong>«Is available»</strong> -- признак доступности данной ветки.</li>
+</ol>
+<p><strong>Версии</strong> -- версии конфигураций 1С в рамках веток. Есть возможность
+создать новую версию, а также сделать текущую версию актуальной.</p>
+<p><strong>Состав полей:</strong></p>
+<ol>
+<li><strong>«Version»</strong> -- версия конфигурации.</li>
+<li><strong>«Update priority»</strong> -- используется при приоритизации заданий на
+обновление.</li>
+<li><strong>«Version is current»</strong> -- признак текущей версии, на которую
+требуются обновить конфигурацию.</li>
+<li><strong>«Is available»</strong> -- признак доступности данной версии.</li>
+</ol>
+<pre class="hljs"><code><div>&lt;figure&gt;
+</div></code></pre>
+<p><code>&lt;img src=&quot;img/image-11.png&quot;&gt;</code>{=html}</p>
+<pre class="hljs"><code><div>&lt;figcaption&gt;
+</div></code></pre>
+<p>Форма &quot;Конфигурации&quot;</p>
+<pre class="hljs"><code><div>&lt;/figcaption&gt;
+</div></code></pre>
+<pre class="hljs"><code><div>&lt;/figure&gt;
+</div></code></pre>
+<p>На данной форме доступно добавление новой версии конфигурации в рамках
+определённой ветки, а также назначение актуальной версии. Для этих целей
+на форме присутствуют 2 команды: «Добавить версию» и «Сделать
+актуальной».</p>
+<p>Для добавлении версии требуется выполнить команду «Добавить версию» и
+заполнить обязательные поля, такие как: Release, Subrelease, Version,
+Build.</p>
+<pre class="hljs"><code><div>&lt;figure&gt;
+</div></code></pre>
+<p><code>&lt;img src=&quot;img/image-12.png&quot;&gt;</code>{=html}</p>
+<pre class="hljs"><code><div>&lt;figcaption&gt;
+</div></code></pre>
+<p>Форма добавления версии</p>
+<pre class="hljs"><code><div>&lt;/figcaption&gt;
+</div></code></pre>
+<pre class="hljs"><code><div>&lt;/figure&gt;
+</div></code></pre>
+<p>Команда «Сделать Актуальной» задаёт текущею целевую версию, на которую
+необходимо обновиться системе в рамках конфигурации. Для того чтобы
+сделать текущую версию актуальной, необходимо её выделить и нажать
+команду «Сделать актуальной».</p>
+<h3 id="%D1%84%D0%BE%D1%80%D0%BC%D0%B0-%D0%BF%D0%BE%D0%B4%D0%BF%D0%B8%D1%81%D0%BA%D0%B8">Форма Подписки</h3>
+<p>Форма «Подписки» представляет собой список всех подписок на регламентное
+обновление баз. В ней содержится информация в разрезе клиентов,
+конфигураций и информационных баз.</p>
+<p><strong>Состав основных полей:</strong></p>
+<ol>
+<li><strong>«Subscription id»</strong> -- числовой идентификатор подписки.</li>
+<li><strong>«Client sid»</strong> -- идентификатор безопасности SID клиента.</li>
+<li><strong>«Application server»</strong> -- сервер 1С Предприятия, на котором
+расположена ИБ клиента.</li>
+<li><strong>«Configuration name»</strong> -- имя конфигурации от поставщика.</li>
+<li><strong>«Infobase external id»</strong> -- внутренний идентификатор ИБ. Служебная
+информация.</li>
+<li><strong>«Infobase name»</strong> -- имя информационной базы, подписанной на
+обновление.</li>
+<li><strong>«Database server»</strong> -- сервер СУБД, на котором расположена ИБ
+клиента.</li>
+<li><strong>«Subscription is active»</strong> -- признак активности подписки.</li>
+<li><strong>«Version»</strong> -- текущая версия ИБ клиента.</li>
+<li><strong>«Update error count»</strong> -- счётчик ошибок, возникших в процессе
+обновления ИБ.</li>
+<li><strong>«Site_id»</strong> -- уникальный идентификатор, для синхронизации с
+сайтом.</li>
+</ol>
+<pre class="hljs"><code><div>&lt;figure&gt;
+</div></code></pre>
+<p><code>&lt;img src=&quot;img/image-13.png&quot;&gt;</code>{=html}</p>
+<pre class="hljs"><code><div>&lt;figcaption&gt;
+</div></code></pre>
+<p>Форма &quot;Подписки&quot;</p>
+<pre class="hljs"><code><div>&lt;/figcaption&gt;
+</div></code></pre>
+<pre class="hljs"><code><div>&lt;/figure&gt;
+</div></code></pre>
+<h3 id="%D1%84%D0%BE%D1%80%D0%BC%D0%B0-%D1%81%D0%BF%D0%B8%D1%81%D0%BE%D0%BA-%D0%B0%D0%B3%D0%B5%D0%BD%D1%82%D0%BE%D0%B2-%D0%B8-%D1%85%D0%BE%D1%81%D1%82%D0%BE%D0%B2">Форма Список агентов и хостов</h3>
+<p>Форма «Список агентов и хостов» представляет собой список всех доступных
+агентов в рамках сервиса. Список носит справочный характер,
+редактирование запрещено.</p>
+<pre class="hljs"><code><div>&lt;figure&gt;
+</div></code></pre>
+<p><code>&lt;img src=&quot;img/image-14.png&quot;&gt;</code>{=html}</p>
+<pre class="hljs"><code><div>&lt;figcaption&gt;
+</div></code></pre>
+<p>Форма &quot;Список агентов и хостов&quot;</p>
+<pre class="hljs"><code><div>&lt;/figcaption&gt;
+</div></code></pre>
+<pre class="hljs"><code><div>&lt;/figure&gt;
+</div></code></pre>
+<h3 id="%D1%84%D0%BE%D1%80%D0%BC%D0%B0-%D1%81%D0%BF%D0%B8%D1%81%D0%BE%D0%BA-%D1%82%D0%B8%D0%BF%D0%BE%D0%B2-%D1%81%D0%B5%D1%80%D0%B2%D0%B5%D1%80%D0%BE%D0%B2">Форма Список типов серверов</h3>
+<p>Форма «Типы серверов» представляет собой список типов серверов доступных
+в рамках сервиса.</p>
+<p><strong>На данной форме можно увидеть следующие поля:</strong></p>
+<ol>
+<li><strong>«Id»</strong> -- уникальный числовой идентификатор.</li>
+<li><strong>«Name»</strong> -- имя типа сервера.</li>
+<li><strong>«default_update_thread_limit»</strong> -- количество потоков доступных на
+тип сервера по умолчанию.</li>
+</ol>
+<pre class="hljs"><code><div>&lt;figure&gt;
+</div></code></pre>
+<p><code>&lt;img src=&quot;img/image-15.png&quot;&gt;</code>{=html}</p>
+<pre class="hljs"><code><div>&lt;figcaption&gt;
+</div></code></pre>
+<p>Форма &quot;Список типов серверов&quot;</p>
+<pre class="hljs"><code><div>&lt;/figcaption&gt;
+</div></code></pre>
+<pre class="hljs"><code><div>&lt;/figure&gt;
+</div></code></pre>
+<p>Пользователь также может изменить значение реквизита
+«default_update_thread_limit» -- перейдя в форму конкретного типа
+сервера, изменив значение и записав элемент.</p>
+<pre class="hljs"><code><div>&lt;figure&gt;
+</div></code></pre>
+<p><code>&lt;img src=&quot;img/image-16.png&quot;&gt;</code>{=html}</p>
+<pre class="hljs"><code><div>&lt;figcaption&gt;
+</div></code></pre>
+<p>Форма &quot;Тип сервера&quot;</p>
+<pre class="hljs"><code><div>&lt;/figcaption&gt;
+</div></code></pre>
+<pre class="hljs"><code><div>&lt;/figure&gt;
+</div></code></pre>
+<h3 id="%D0%BE%D1%82%D1%87%D0%B5%D1%82-%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D0%B7%D0%B0%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F%D0%BC-%D0%B7%D0%B0-%D0%BF%D0%B5%D1%80%D0%B8%D0%BE%D0%B4">Отчет Информация по заданиям за период</h3>
+<p>Отчет «Информация по заданиям за период» показывает задания, которые
+были выполнены за период, а также наличие ошибок выполнения. В отчёте
+предусмотрены настройки отборов.</p>
+<pre class="hljs"><code><div>&lt;figure&gt;
+</div></code></pre>
+<p><code>&lt;img src=&quot;img/image-17.png&quot;&gt;</code>{=html}</p>
+<pre class="hljs"><code><div>&lt;figcaption&gt;
+</div></code></pre>
+<p>Отчет &quot;Информация по заданиям за период&quot;</p>
+<pre class="hljs"><code><div>&lt;/figcaption&gt;
+</div></code></pre>
+<pre class="hljs"><code><div>&lt;/figure&gt;
+</div></code></pre>
+<h3 id="%D0%BC%D0%B5%D1%85%D0%B0%D0%BD%D0%B8%D0%B7%D0%BC-%D0%BB%D0%BE%D0%B3%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D0%BE%D0%B2">Механизм логирования сервисов</h3>
+<p>В сервисе реализована подсистема логирования событий http-запросов,
+использующий стандартный журнал регистрации информационной базы 1С. Имя
+события регистрации содержит url вызываемого метода http-запроса.
+Дополнительно в имени события введен префикс для возможности разделения
+данных записей событий в общем журнале регистрации базы.</p>
+<p><strong>Возможны три варианта независимой записи регистрации события:</strong></p>
+<ul>
+<li><strong>«DEV»</strong> -- префикс регистрации событий разработки (отладки).</li>
+<li><strong>«OPS»</strong> -- префикс регистрации событий эксплуатации.</li>
+<li><strong>Отсутствие префикса</strong> -- регистрация всех остальных событий.</li>
+</ul>
+<blockquote>
+<p><strong>Примечание.</strong> В текущей версии сервиса логирование событий
+эксплуатации реализовано частично, только для метода создания
+служебного пользователя.</p>
+</blockquote>
+<p>Функциональность и настройка регистрации событий разработки полностью
+определяется реализацией конкретного http-сервиса. Как правило,
+используется множественная запись событий регистрации для каждого
+отдельного вызова http-запроса.</p>
+<p>События эксплуатации всегда регистрируют только одну запись на каждый
+вызов http-запроса. Для управления используются стандартные настройки
+журнала регистрации. Для доступа к настройкам необходимо запустить базу
+сервиса в режиме конфигуратора и открыть через меню «Администрирование →
+Настройки журнала регистрации». При этом, настройка «Не регистрировать»
+отключает регистрацию любых событий в журнале регистрации в базе, в том
+числе событий эксплуатации.</p>
+<pre class="hljs"><code><div>&lt;figure&gt;
+</div></code></pre>
+<p><code>&lt;img src=&quot;img/image-18.png&quot;&gt;</code>{=html}</p>
+<pre class="hljs"><code><div>&lt;figcaption&gt;
+</div></code></pre>
+<p>Форма &quot;Настройка журнала регистрации&quot; в режиме конфигуратора</p>
+<pre class="hljs"><code><div>&lt;/figcaption&gt;
+</div></code></pre>
+<pre class="hljs"><code><div>&lt;/figure&gt;
+</div></code></pre>
+<p><strong>Дополнительно записи событий эксплуатации распределены по диапазону
+кодов завершения между стандартными уровнями журнала регистрации:</strong></p>
+<ul>
+<li><strong>«Ошибки»</strong> -- коды завершения ошибок, на текущий момент
+соответствует диапазону <strong>0-2299</strong>.</li>
+<li><strong>«Предупреждения»</strong> -- коды завершения предупреждений, на текущий
+момент соответствует диапазону <strong>3100-3399</strong>.</li>
+<li><strong>«Информация»</strong> -- коды успешного завершения, на текущий момент
+соответствует диапазону <strong>4300-4399</strong>.</li>
+<li><strong>«Примечания»</strong> -- не используется в событиях эксплуатации.
+Является значением по умолчанию для событий без указания уровня
+регистрации. Есть возможность отдельного отключения данного уровня в
+составах настроек журнала регистрации.</li>
+</ul>
+<p>Запись событий эксплуатации производится в поле «Комментарий» журнала
+регистрации в формате json.</p>
+<p><strong>Пример записи в формате json:</strong></p>
+<pre class="hljs"><code><div>{
+  <span class="hljs-attr">"request"</span>: {
+    <span class="hljs-attr">"headers"</span>: {
+      <span class="hljs-attr">"User-Agent"</span>: <span class="hljs-string">"PostmanRuntime/7.36.3"</span>,
+      <span class="hljs-attr">"Accept-Encoding"</span>: <span class="hljs-string">"gzip, deflate, br"</span>,
+      <span class="hljs-attr">"Authorization"</span>: <span class="hljs-string">"***"</span>,
+      <span class="hljs-attr">"Accept"</span>: <span class="hljs-string">"*/*"</span>,
+      <span class="hljs-attr">"X-Forwarded-For"</span>: <span class="hljs-string">"10.168.71.104"</span>,
+      <span class="hljs-attr">"X-Token"</span>: <span class="hljs-string">"***"</span>,
+      <span class="hljs-attr">"Postman-Token"</span>: <span class="hljs-string">"***"</span>,
+      <span class="hljs-attr">"Connection"</span>: <span class="hljs-string">"keep-alive"</span>,
+      <span class="hljs-attr">"Content-Type"</span>: <span class="hljs-string">"***"</span>,
+      <span class="hljs-attr">"Host"</span>: <span class="hljs-string">"192.168.62.6"</span>,
+      <span class="hljs-attr">"Content-Length"</span>: <span class="hljs-string">"313"</span>,
+      <span class="hljs-attr">"Cache-Control"</span>: <span class="hljs-string">"no-cache"</span>
+    },
+    <span class="hljs-attr">"url_parameters"</span>: {
+      <span class="hljs-attr">"baseid"</span>: <span class="hljs-string">"***"</span>,
+      <span class="hljs-attr">"serverid"</span>: <span class="hljs-string">"***"</span>,
+      <span class="hljs-attr">"portid"</span>: <span class="hljs-string">"1741"</span>
+    },
+    <span class="hljs-attr">"request_parameters"</span>: <span class="hljs-literal">null</span>,
+    <span class="hljs-attr">"request_body"</span>: {
+      <span class="hljs-attr">"session_start_lock_is_on"</span>: <span class="hljs-literal">true</span>,
+      <span class="hljs-attr">"lock_start_time"</span>: <span class="hljs-string">"2023-09-21T06:32:46.000Z"</span>,
+      <span class="hljs-attr">"lock_end_time"</span>: <span class="hljs-string">"2024-09-18T22:46:20.000Z"</span>,
+      <span class="hljs-attr">"session_start_lock_message_text"</span>: <span class="hljs-string">"Блокировка ИБ. С блокировкой регламентных заданий."</span>,
+      <span class="hljs-attr">"job_scheduler_lock_is_on"</span>: <span class="hljs-literal">true</span>,
+      <span class="hljs-attr">"admin_login"</span>: <span class="hljs-string">"***"</span>
+    }
+  },
+  <span class="hljs-attr">"response"</span>: {
+    <span class="hljs-attr">"headers"</span>: {
+      <span class="hljs-attr">"X-Extended-Code"</span>: <span class="hljs-string">"4300"</span>,
+      <span class="hljs-attr">"Content-Type"</span>: <span class="hljs-string">"***"</span>
+    },
+    <span class="hljs-attr">"http_code"</span>: <span class="hljs-number">200</span>,
+    <span class="hljs-attr">"response_body"</span>: {
+      <span class="hljs-attr">"code"</span>: <span class="hljs-number">4300</span>,
+      <span class="hljs-attr">"details"</span>: <span class="hljs-string">"Информационная база не была изменена"</span>,
+      <span class="hljs-attr">"result"</span>: {
+        <span class="hljs-attr">"session_start_permission_code"</span>: <span class="hljs-string">"***"</span>
+      }
+    }
+  }
+}
+</div></code></pre>
+<p>Таким образом, в стандартных инструментах 1С по работе с журналом
+регистрации есть возможность дополнительно настраивать отборы по
+префиксу имени события, диапазону кодов завершения косвенно через уровни
+события и вхождению произвольного фрагмента текста из комментария.</p>
+<pre class="hljs"><code><div>&lt;figure&gt;
+</div></code></pre>
+<p><code>&lt;img src=&quot;img/image-19.png&quot;&gt;</code>{=html}</p>
+<pre class="hljs"><code><div>&lt;figcaption&gt;
+</div></code></pre>
+<p>Форма &quot;Журнала регистрации&quot; с настройкой отбора в режиме конфигуратора</p>
+<pre class="hljs"><code><div>&lt;/figcaption&gt;
+</div></code></pre>
+<pre class="hljs"><code><div>&lt;/figure&gt;
+</div></code></pre>
+<pre class="hljs"><code><div>&lt;figure&gt;
+</div></code></pre>
+<p><code>&lt;img src=&quot;img/image-20.png&quot;&gt;</code>{=html}</p>
+<pre class="hljs"><code><div>&lt;figcaption&gt;
+</div></code></pre>
+<p>Форма &quot;Журнала регистрации&quot; с настройкой отбора в режиме предприятия</p>
+<pre class="hljs"><code><div>&lt;/figcaption&gt;
+</div></code></pre>
+<pre class="hljs"><code><div>&lt;/figure&gt;
+</div></code></pre>
+<p>В регистрации событий эксплуатации используется механизм автоматической
+замены на маску «*»** отдельных полей данных в формате json из
+«Комментария». Функционал в первую очередь ориентирован на скрытие
+секретных данных значений (паролей, токенов и т.п.) перед записью
+события в журнал регистрации.</p>
+<p><strong>На текущий момент обрабатываются следующие поля данных события в
+формате json:</strong></p>
+<ol>
+<li><strong>&quot;request&quot;</strong>:
+<ul>
+<li><strong>&quot;headers&quot;</strong> -- обрабатывается с учетом регистра строки имени
+поля.</li>
+<li><strong>&quot;url_parameters&quot;</strong> -- обрабатывается с учетом регистра строки
+имени поля.</li>
+<li><strong>&quot;request_parameters&quot;</strong> -- обрабатывается с учетом регистра
+строки имени поля.</li>
+<li><strong>&quot;request_body&quot;</strong> -- обрабатывается с учетом регистра строки
+имени поля, если содержит строку в формате json.</li>
+</ul>
+</li>
+<li><strong>&quot;response&quot;</strong>:
+<ul>
+<li><strong>&quot;headers&quot;</strong> -- обрабатывается с учетом регистра строки имени
+поля.</li>
+<li><strong>&quot;response_body&quot;</strong> -- обрабатывается с учетом регистра строки
+имени поля, если содержит строку в формате json.</li>
+</ul>
+</li>
+</ol>
+<p>Для включения механизма замены необходимо заполнить имена полей.
+Помеченные на удаление имена полей не участвуют в замене. Таким образом,
+пустой список или помеченные на удаление весь список -- отключают
+механизм замены. Поиск имен полей регистрозависимый. Замена значений
+производится только по найденным полям.</p>
+<p>Для заполнения имен полей замены необходимо запустить базу сервиса в
+режиме предприятия, открыть форму списка «Поля автозамены» из раздела
+«Логирование». В форме списке можно использовать быстрый фильтр отбора
+по признаку пометки удаления. Перед записью происходит проверка
+уникальности имени поля с учетом регистра строки. А также проверка имени
+поля на отсутствие пустой строки и обязательное содержание печатаемых
+символов. Для более удобного представления в форме списка, имена полей,
+содержащие символы пробела, визуально заменяются символом «•» (код
+символа 7).</p>
+<pre class="hljs"><code><div>&lt;figure&gt;
+</div></code></pre>
+<p><code>&lt;img src=&quot;img/image-21.png&quot;&gt;</code>{=html}</p>
+<pre class="hljs"><code><div>&lt;figcaption&gt;
+</div></code></pre>
+<p>Форма &quot;Поля автозамены&quot; с примером имени поля, которое содержит символы
+&quot;пробела&quot;</p>
+<pre class="hljs"><code><div>&lt;/figcaption&gt;
+</div></code></pre>
+<pre class="hljs"><code><div>&lt;/figure&gt;
+</div></code></pre>
+
+</body>
+</html>
