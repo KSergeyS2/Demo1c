@@ -3072,3 +3072,46 @@ create or replace function public.delete_namespace(
 					'result', empty_array));
 		end;
 	$body$;
+
+create or replace function public.get_configuration_statistics()
+	returns text
+	language 'plpgsql'
+	as $body$
+		declare
+			exception_message text;
+			exception_sql_state text;
+		begin
+			create temp table conf_stats
+			on commit drop
+			as
+			select
+			    conf.name as configuration_name,
+    			conf.internal_name as configuration_internal_name,
+    			conf.vendor as vendor,
+    			count(1) as count
+			from
+    			subscriptions as sub
+    		inner join infobases as ib on ib.id = sub.infobase and sub.is_active = true
+    		inner join configurations as conf on conf.id = ib.configuration
+		group by
+			conf.name,
+    		conf.internal_name,
+    		conf.vendor;
+
+		return jsonb_pretty(jsonb_build_object(
+				'code', 4300, -- УспешноеВыполнение
+				'details', null,
+				'inner_error', null,
+				'result', coalesce((select array_agg(row_to_json(conf_stats)) from conf_stats)), '[]'::jsonb));
+		
+		exception
+			when others then
+				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
+				return jsonb_pretty(jsonb_build_object(
+					'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
+					'details', null,
+					'inner_error', format('sql_state = %s; exception_message = %s;', 
+						exception_sql_state, exception_message),
+					'result', null));
+		end;
+	$body$;
