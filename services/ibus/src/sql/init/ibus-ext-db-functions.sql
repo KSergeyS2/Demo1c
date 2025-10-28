@@ -7,10 +7,10 @@ create or replace function public.get_application_version()
 	as $body$
 		begin
 			return jsonb_pretty(jsonb_build_object(
-				'version_string', '1.1.0.1',
+				'version_string', '1.1.2.1',
 				'release', 1,
 				'subrelease', 1,
-				'version', 0,
+				'version', 2,
 				'build', 1
 			));
 		end;
@@ -1467,7 +1467,7 @@ create or replace function public.subscribe(
 			select count(*) into conf_count from conf_list;
 			if conf_count < 1 then
 				return jsonb_pretty(jsonb_build_object(
-					'code', 2204, -- НеНайденоОшибка
+					'code', 2253, -- КонфигурацияНеНайденаПоИдентификатору
 					'details', format('Can''t find configuration with internal name "%s"', in_conf_internal_name),
 					'inner_error', null,
 					'result', null));
@@ -1528,7 +1528,7 @@ create or replace function public.subscribe(
 
 			if conf_id is null then
 				return jsonb_pretty(jsonb_build_object(
-					'code', 2204, -- НеНайденоОшибка
+					'code', 2253, -- КонфигурацияНеНайденаПоИдентификатору
 					'details', 'Can''t find configuration by internal name, public name, vendor or version',
 					'inner_error', null,
 					'result', null));
@@ -1544,7 +1544,7 @@ create or replace function public.subscribe(
 				
 			if not found then
 				return jsonb_pretty(jsonb_build_object(
-					'code', 2204, -- НеНайденоОшибка
+					'code', 2254, -- УслугаНеНайденаПоИдентификатору(не найдена версия конфигурации)
 					'details', format('Can''t find version %s.%s.%s.%s of configuration "%s"', 
 						in_release, in_subrelease, in_version, in_build, in_conf_internal_name),
 					'inner_error', null,
