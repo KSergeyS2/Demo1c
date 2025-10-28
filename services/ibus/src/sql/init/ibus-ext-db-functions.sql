@@ -3102,7 +3102,8 @@ create or replace function public.get_configuration_statistics()
 				'code', 4300, -- УспешноеВыполнение
 				'details', null,
 				'inner_error', null,
-				'result', coalesce((select array_agg(row_to_json(conf_stats)) from conf_stats)), '[]'::jsonb));
+				'result', coalesce((select jsonb_agg(conf_stats) from conf_stats), '[]'::jsonb)
+			));
 		
 		exception
 			when others then
