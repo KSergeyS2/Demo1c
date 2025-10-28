@@ -2693,43 +2693,6 @@ create or replace function public.clear_history_tasks()
 		end;
 	$body$;
 
-create or replace function public.delete_subscription(
-		in_external_id uuid)
-	returns text
-	language 'plpgsql'
-	as $body$
-		declare
-			exception_message text;
-			exception_sql_state text;
-			empty_array varchar[] = '{}';
-		begin
-			delete from public.subscriptions as sub using public.infobases as ib 
-			where sub.infobase = ib.id and ib.external_id = in_external_id;
-			if found then
-				return jsonb_pretty(jsonb_build_object(
-					'code', 4300,
-					'details', 'Subscription deleted successfully', 
-					'inner_error', null,
-					'result', empty_array));
-			else
-				return jsonb_pretty(jsonb_build_object(
-					'code', 2204, -- НеНайденоОшибка
-					'details', 'Subscription not found', 
-					'inner_error', null,
-					'result', empty_array));
-			end if;
-		exception
-			when others then    
-				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
-				return jsonb_pretty(jsonb_build_object(
-					'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
-					'details', null,
-					'inner_error', format('sql_state = %s; exception_message = %s;', 
-						exception_sql_state, exception_message),
-					'result', empty_array));
-		end;
-	$body$;
-
 create or replace function public.delete_subscription_by_site_id(
 		in_site_id int)
 	returns text
