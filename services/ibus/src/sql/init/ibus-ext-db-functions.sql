@@ -143,205 +143,6 @@ create or replace function public.terminate_failed_task(
 		end;
 	$body$;
 
--- TODO: после полного перехода на API v2 перенести код в функцию public.get_update_history()
-create or replace function public.get_update_history_by_ib_id(
-		in_ib_id int)
-	returns text
-	language 'plpgsql'
-	as $body$
-		declare
-			code smallint;
-			exception_message text;
-			exception_sql_state text;
-			exception_detail text;
-			history_date timestamp = null;
-		begin
-			if in_ib_id is null then
-				code = 2206; -- ВладелецНеСуществует
-				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'Subscription not found', 'result', null));
-			end if;
-
-			create temp table history
-			on commit drop
-			as
-			select 
-				date as timestamp, 
-				task,
-				et.name as event_type,
-				description,
-				current_version,
-				taskev.target_version,
-				stages_planned,
-				null::uuid as stage,
-				null::uuid as step,
-				null::integer as infobase,
-				null::integer as error_code,
-				null as error_description
-			from public.update_history_task_events as taskev
-				inner join public.event_types as et on taskev.event_type = et.id
-				inner join public.tasks as tasks on taskev.task = tasks.id and tasks.infobase = in_ib_id
-			union all
-			select 
-				date, 
-				task, 
-				'Error', 
-				description, 
-				null, 
-				null, 
-				null, 
-				error_stage, 
-				error_step, 
-				errors.infobase, 
-				error_code, 
-				error_description
-			from public.update_history_errors as errors
-			where errors.infobase = in_ib_id
-			order by timestamp asc;
-
-			select timestamp
-			into history_date
-			from history
-			fetch first 1 rows only;
-
-			if history_date is null then
-				code = 4304; -- НеНайденоОК
-				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'No update history', 'result', null));
-			end if;
-			
-			code = 4300; -- УспешноеВыполнение
-			return jsonb_pretty(jsonb_build_object(
-			'code', code, 'details', null, 'result', (select array_agg(history) from history)));
-
-		exception
-			when others then    
-				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
-				return jsonb_pretty(jsonb_build_object(
-					'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
-					'details', null,
-					'inner_error', format('sql_state = %s; exception_message = %s;', 
-						exception_sql_state, exception_message),
-					'result', null));
-		end;
-	$body$;
-
--- TODO: после полного перехода на API v2 перенести код в функцию public.get_update_history_full()
-create or replace function public.get_update_history_full_by_ib_id(
-		in_ib_id int)
-	returns text
-	language 'plpgsql'
-	as $body$
-		declare
-			code smallint;
-			exception_message text;
-			exception_sql_state text;
-			exception_detail text;
-			history_date timestamp = null;
-		begin
-			if in_ib_id is null then
-				code = 2206; -- ВладелецНеСуществует
-				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'Subscription not found', 'result', null));
-			end if;
-
-			create temp table history
-			on commit drop
-			as
-			select 
-				taskev.date as timestamp, 
-				taskev.task,
-				et.name as event_type,
-				taskev.description,
-				taskev.current_version,
-				taskev.target_version,
-				taskev.stages_planned,
-				null::uuid as stage,
-				null::uuid as step,
-				null::integer as infobase,
-				null::integer as error_code,
-				null as error_description
-			from public.update_history_task_events as taskev
-				inner join public.event_types as et on taskev.event_type = et.id
-				inner join public.tasks as tasks on taskev.task = tasks.id and tasks.infobase = in_ib_id
-			union all
-			select 
-				se.date, 
-				st.task, 
-				et.name, 
-				case 
-					when et.name = 'StageStart' then concat('Запущено обновление на версию ', st.target_version)
-					when et.name = 'StageFinish' then concat('Завершено обновление на версию ', st.target_version)
-				end, 
-				st.current_version, 
-				st.target_version, 
-				null, 
-				se.stage, 
-				null, 
-				null, 
-				null, 
-				null
-			from public.update_history_stages as st
-				left join public.update_history_stage_events as se on st.id = se.stage
-				inner join public.event_types as et on se.event_type = et.id
-				inner join public.tasks as tasks on st.task = tasks.id and tasks.infobase = in_ib_id
-			union all
-			select 
-				se.date,
-				se.task,
-				et.name, 
-				se.description,
-				null,
-				null,
-				null,
-				se.stage,
-				se.id,
-				null,
-				null,
-				null 
-			from public.update_history_step_events as se inner join public.event_types as et on se.event_type = et.id
-				inner join public.tasks as tasks on se.task = tasks.id and tasks.infobase = in_ib_id
-			union all
-			select 
-				errors.date, 
-				errors.task, 
-				'Error', 
-				errors.description, 
-				null, 
-				null, 
-				null, 
-				errors.error_stage, 
-				errors.error_step, 
-				errors.infobase, 
-				errors.error_code, 
-				errors.error_description  
-			from public.update_history_errors as errors
-			where errors.infobase = in_ib_id
-			order by timestamp asc;
-
-			select timestamp
-			into history_date
-			from history
-			fetch first 1 rows only;
-
-			if history_date is null then
-				code = 4304; -- НеНайденоОК
-				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'No update history', 'result', null));
-			end if;
-			
-			code = 4300; -- УспешноеВыполнение
-			return jsonb_pretty(jsonb_build_object(
-				'code', code, 'details', null, 'result', (select array_agg(history) from history)));
-
-		exception
-			when others then    
-				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
-				return jsonb_pretty(jsonb_build_object(
-					'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
-					'details', null,
-					'inner_error', format('sql_state = %s; exception_message = %s;', 
-						exception_sql_state, exception_message),
-					'result', null));
-		end;
-	$body$;
-
 -- TODO: после полного перехода на API v2 перенести код в функцию public.update_infobase_app_db_server()
 create or replace function public.update_infobase_app_db_server_by_ib_id(
 		in_ib_id int = null,
@@ -1295,17 +1096,67 @@ create or replace function public.get_update_history(
 			exception_message text;
 			exception_sql_state text;
 			exception_detail text;
+			code smallint;
 			ib_id int = null;
+			history_date timestamp = null;
 		begin
-			select ib.id 
-			into ib_id
+			select ib.id into ib_id 
 			from public.infobases as ib 
-			inner join public.subscriptions as sub
-				on ib.external_id = in_external_id
-				and ib.id = sub.infobase;
+				inner join public.subscriptions as sub on ib.external_id = in_external_id and ib.id = sub.infobase;
 
-			return public.get_update_history_by_ib_id(ib_id);
+			if ib_id is null then
+				code = 2206; -- ВладелецНеСуществует
+				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'Subscription not found', 'result', null));
+			end if;
 
+			create temp table history on commit drop as
+			select
+				to_char(date, 'YYYY-MM-DD HH24:MI:SS') as timestamp,
+				task,
+				et.name as event_type,
+				description,
+				current_version,
+				taskev.target_version,
+				stages_planned,
+				null::uuid as stage,
+				null::uuid as step,
+				null::integer as infobase,
+				null::integer as error_code,
+				null as error_description
+			from public.update_history_task_events as taskev
+				inner join public.event_types as et on taskev.event_type = et.id
+				inner join public.tasks as tasks on taskev.task = tasks.id and tasks.infobase = ib_id
+			union all
+			select 
+				to_char(date, 'YYYY-MM-DD HH24:MI:SS'), 
+				task, 
+				'Error', 
+				description, 
+				null, 
+				null, 
+				null, 
+				error_stage, 
+				error_step, 
+				errors.infobase, 
+				error_code, 
+				error_description
+			from public.update_history_errors as errors
+			where errors.infobase = ib_id
+			order by timestamp asc;
+			
+			select timestamp
+			into history_date
+			from history
+			fetch first 1 rows only;
+
+			if history_date is null then
+				code = 4304; -- НеНайденоОК
+				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'No update history', 'result', null));
+			end if;
+
+			code = 4300; -- УспешноеВыполнение
+			return jsonb_pretty(jsonb_build_object(
+			'code', code, 'details', null, 'result', (select array_agg(history) from history)));
 		exception
 			when others then    
 				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
@@ -1327,17 +1178,104 @@ create or replace function public.get_update_history_full(
 			exception_message text;
 			exception_sql_state text;
 			exception_detail text;
+			code smallint;
 			ib_id int = null;
+			history_date timestamp = null;
 		begin
-			select ib.id 
-			into ib_id
+			select ib.id into ib_id
 			from public.infobases as ib 
-			inner join public.subscriptions as sub
-				on ib.external_id = in_external_id
-				and ib.id = sub.infobase;
+				inner join public.subscriptions as sub on ib.external_id = in_external_id and ib.id = sub.infobase;
 
-			return public.get_update_history_full_by_ib_id(ib_id);
+			if ib_id is null then
+				code = 2206; -- ВладелецНеСуществует
+				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'Subscription not found', 'result', null));
+			end if;
 
+			create temp table history on commit drop as
+			select 
+				to_char(taskev.date, 'YYYY-MM-DD HH24:MI:SS') as timestamp,
+				taskev.task,
+				et.name as event_type,
+				taskev.description,
+				taskev.current_version,
+				taskev.target_version,
+				taskev.stages_planned,
+				null::uuid as stage,
+				null::uuid as step,
+				null::integer as infobase,
+				null::integer as error_code,
+				null as error_description
+			from public.update_history_task_events as taskev
+				inner join public.event_types as et on taskev.event_type = et.id
+				inner join public.tasks as tasks on taskev.task = tasks.id and tasks.infobase = ib_id
+			union all
+			select 
+				to_char(se.date, 'YYYY-MM-DD HH24:MI:SS'),
+				st.task, 
+				et.name, 
+				case 
+					when et.name = 'StageStart' then concat('Запущено обновление на версию ', st.target_version)
+					when et.name = 'StageFinish' then concat('Завершено обновление на версию ', st.target_version)
+				end, 
+				st.current_version, 
+				st.target_version, 
+				null, 
+				se.stage, 
+				null, 
+				null, 
+				null, 
+				null
+			from public.update_history_stages as st
+				left join public.update_history_stage_events as se on st.id = se.stage
+				inner join public.event_types as et on se.event_type = et.id
+				inner join public.tasks as tasks on st.task = tasks.id and tasks.infobase = ib_id
+			union all
+			select 
+				to_char(se.date, 'YYYY-MM-DD HH24:MI:SS'),
+				se.task,
+				et.name, 
+				se.description,
+				null,
+				null,
+				null,
+				se.stage,
+				se.id,
+				null,
+				null,
+				null 
+			from public.update_history_step_events as se inner join public.event_types as et on se.event_type = et.id
+				inner join public.tasks as tasks on se.task = tasks.id and tasks.infobase = ib_id
+			union all
+			select 
+				to_char(errors.date, 'YYYY-MM-DD HH24:MI:SS'),
+				errors.task, 
+				'Error', 
+				errors.description, 
+				null, 
+				null, 
+				null, 
+				errors.error_stage, 
+				errors.error_step, 
+				errors.infobase, 
+				errors.error_code, 
+				errors.error_description  
+			from public.update_history_errors as errors
+			where errors.infobase = ib_id
+			order by timestamp asc;
+
+			select timestamp
+			into history_date
+			from history
+			fetch first 1 rows only;
+
+			if history_date is null then
+				code = 4304; -- НеНайденоОК
+				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'No update history', 'result', null));
+			end if;
+			
+			code = 4300; -- УспешноеВыполнение
+			return jsonb_pretty(jsonb_build_object(
+				'code', code, 'details', null, 'result', (select array_agg(history) from history)));
 		exception
 			when others then    
 				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
@@ -1359,7 +1297,9 @@ create or replace function public.get_update_history_by_site_id(
 			exception_message text;
 			exception_sql_state text;
 			exception_detail text;
-			ib_id int;
+			code smallint;
+			ib_id int = null;
+			history_date timestamp = null;
 		begin
 			select ib.id 
 			into ib_id
@@ -1368,8 +1308,59 @@ create or replace function public.get_update_history_by_site_id(
 				on sub.infobase = ib.id 
 				and sub.site_id = in_site_id;
 
-			return public.get_update_history_by_ib_id(ib_id);
+			if ib_id is null then
+				code = 2206; -- ВладелецНеСуществует
+				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'Subscription not found', 'result', null));
+			end if;
 
+			create temp table history on commit drop as
+			select
+				date as timestamp,
+				task,
+				et.name as event_type,
+				description,
+				current_version,
+				taskev.target_version,
+				stages_planned,
+				null::uuid as stage,
+				null::uuid as step,
+				null::integer as infobase,
+				null::integer as error_code,
+				null as error_description
+			from public.update_history_task_events as taskev
+				inner join public.event_types as et on taskev.event_type = et.id
+				inner join public.tasks as tasks on taskev.task = tasks.id and tasks.infobase = ib_id
+			union all
+			select 
+				date, 
+				task, 
+				'Error', 
+				description, 
+				null, 
+				null, 
+				null, 
+				error_stage, 
+				error_step, 
+				errors.infobase, 
+				error_code, 
+				error_description
+			from public.update_history_errors as errors
+			where errors.infobase = ib_id
+			order by timestamp asc;
+			
+			select timestamp
+			into history_date
+			from history
+			fetch first 1 rows only;
+
+			if history_date is null then
+				code = 4304; -- НеНайденоОК
+				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'No update history', 'result', null));
+			end if;
+
+			code = 4300; -- УспешноеВыполнение
+			return jsonb_pretty(jsonb_build_object(
+			'code', code, 'details', null, 'result', (select array_agg(history) from history)));
 		exception
 			when others then    
 				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
@@ -1391,7 +1382,9 @@ create or replace function public.get_update_history_full_by_site_id(
 			exception_message text;
 			exception_sql_state text;
 			exception_detail text;
-			ib_id int;
+			code smallint;
+			ib_id int = null;
+			history_date timestamp = null;
 		begin
 			select ib.id 
 			into ib_id
@@ -1400,8 +1393,96 @@ create or replace function public.get_update_history_full_by_site_id(
 				on sub.infobase = ib.id 
 				and sub.site_id = in_site_id;
 
-			return public.get_update_history_full_by_ib_id(ib_id);
+			if ib_id is null then
+				code = 2206; -- ВладелецНеСуществует
+				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'Subscription not found', 'result', null));
+			end if;
 
+			create temp table history on commit drop as
+			select 
+				taskev.date as timestamp, 
+				taskev.task,
+				et.name as event_type,
+				taskev.description,
+				taskev.current_version,
+				taskev.target_version,
+				taskev.stages_planned,
+				null::uuid as stage,
+				null::uuid as step,
+				null::integer as infobase,
+				null::integer as error_code,
+				null as error_description
+			from public.update_history_task_events as taskev
+				inner join public.event_types as et on taskev.event_type = et.id
+				inner join public.tasks as tasks on taskev.task = tasks.id and tasks.infobase = ib_id
+			union all
+			select 
+				se.date, 
+				st.task, 
+				et.name, 
+				case 
+					when et.name = 'StageStart' then concat('Запущено обновление на версию ', st.target_version)
+					when et.name = 'StageFinish' then concat('Завершено обновление на версию ', st.target_version)
+				end, 
+				st.current_version, 
+				st.target_version, 
+				null, 
+				se.stage, 
+				null, 
+				null, 
+				null, 
+				null
+			from public.update_history_stages as st
+				left join public.update_history_stage_events as se on st.id = se.stage
+				inner join public.event_types as et on se.event_type = et.id
+				inner join public.tasks as tasks on st.task = tasks.id and tasks.infobase = ib_id
+			union all
+			select 
+				se.date,
+				se.task,
+				et.name, 
+				se.description,
+				null,
+				null,
+				null,
+				se.stage,
+				se.id,
+				null,
+				null,
+				null 
+			from public.update_history_step_events as se inner join public.event_types as et on se.event_type = et.id
+				inner join public.tasks as tasks on se.task = tasks.id and tasks.infobase = ib_id
+			union all
+			select 
+				errors.date, 
+				errors.task, 
+				'Error', 
+				errors.description, 
+				null, 
+				null, 
+				null, 
+				errors.error_stage, 
+				errors.error_step, 
+				errors.infobase, 
+				errors.error_code, 
+				errors.error_description  
+			from public.update_history_errors as errors
+			where errors.infobase = ib_id
+			order by timestamp asc;
+
+			select timestamp
+			into history_date
+			from history
+			fetch first 1 rows only;
+
+			if history_date is null then
+				code = 4304; -- НеНайденоОК
+				return jsonb_pretty(jsonb_build_object('code', code, 'details', 'No update history', 'result', null));
+			end if;
+			
+			code = 4300; -- УспешноеВыполнение
+			return jsonb_pretty(jsonb_build_object(
+				'code', code, 'details', null, 'result', (select array_agg(history) from history)));
 		exception
 			when others then    
 				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
@@ -1609,7 +1690,20 @@ create or replace function public.subscribe(
 			insert into subscriptions (id, client, infobase, is_active, created, updated, priority_update_ban_till, site_id)
 				values (default, client_id, ib_id, default, current_timestamp, current_timestamp, null, in_site_id) 
 				on conflict (infobase) do update set is_active = true, updated = current_timestamp
-				returning *, in_ib_name as ib_name, version_full as configuration_version into new_subscription;
+				returning 
+					id, 
+					client, 
+					infobase, 
+					is_active, 
+					created as created_ts, 
+					updated as updated_ts, 
+					to_char(created, 'YYYY-MM-DD HH24:MI:SS') as created, 
+					to_char(updated, 'YYYY-MM-DD HH24:MI:SS') as updated, 
+					priority_update_ban_till, 
+					site_id, 
+					in_ib_name as ib_name, 
+					version_full as configuration_version 
+				into new_subscription;
 
 			return jsonb_pretty(jsonb_build_object(
 				'code', 4300,
@@ -1642,8 +1736,15 @@ create or replace function public.unsubscribe(
 		begin
 			update public.subscriptions as sub set is_active = false, updated = current_timestamp 
 			from public.infobases as ib where sub.infobase = ib.id and ib.external_id = in_external_id 
-			returning sub.id, in_external_id as ib_id, sub.client, sub.infobase, sub.created, sub.updated, sub.is_active, 
-				sub.priority_update_ban_till into modified_subscription;
+			returning 
+				sub.id, in_external_id as ib_id, 
+				sub.client, 
+				sub.infobase, 
+				to_char(sub.created, 'YYYY-MM-DD HH24:MI:SS') as created, 
+				to_char(sub.updated, 'YYYY-MM-DD HH24:MI:SS') as updated, 
+				sub.is_active, 
+				sub.priority_update_ban_till 
+			into modified_subscription;
 
 			if not found then
 			return jsonb_pretty(jsonb_build_object(
