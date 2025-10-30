@@ -2666,7 +2666,7 @@ create or replace function public.get_additional_data_for_callback(
 				sub.id as sub_id, 
 				sub.site_id as site_id,
 				ib.name as ib_name, 
-				ib.external_id as ib_name_ext, 
+				ib.external_id as ib_id_ext, 
 				conf.name as conf_desc
 			into result_rec
 			from public.tasks as tasks
