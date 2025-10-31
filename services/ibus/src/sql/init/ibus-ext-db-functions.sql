@@ -1012,12 +1012,16 @@ create or replace function public.get_last_update_state_filter(
 							when false then 'not_active'
 							else 'does_not_exist'
 						end as subscription_state,
-						t.created as last_update_date,
-						t.has_failed as last_update_successful
+						tl.created as last_update_date,
+						case 
+							when tip.id is not null then null
+							else not tl.has_failed
+						end as last_update_successful
 					from public.infobases as ib
 						inner join public.clients as cl on cl.id = ib.client
 						left join public.subscriptions as sub on sub.infobase = ib.id
-						left join tasks_last as t on t.infobase = ib.id
+						left join tasks_last as tl on tl.infobase = ib.id
+						left join public.tasks_in_progress as tip on tip.id = tl.id
 					)
 				select ib_id, subscription_state, last_update_date, last_update_successful from all_rows 
 				where in_all_infobases = true
@@ -1053,12 +1057,16 @@ create or replace function public.get_last_update_state_filter(
 						when false then 'not_active'
 						else 'does_not_exist'
 					end as subscription_state,
-					to_char(t.created, 'YYYY-MM-DD HH24:MI:SS') as last_update_date,
-					t.has_failed as last_update_successful
+					to_char(tl.created, 'YYYY-MM-DD HH24:MI:SS') as last_update_date,
+					case 
+						when tip.id is not null then null
+						else not tl.has_failed
+					end as last_update_successful
 				from all_rows as ib
-					left join public.tasks as t on t.infobase = ib.id
+					left join public.tasks as tl on tl.infobase = ib.id
+					left join public.tasks_in_progress as tip on tip.id = tl.id
 				order by 
-					ib.id, t.created desc;
+					ib.id, tl.created desc;
 			end if;
 
 			if exists(select 1 from result_rows limit 1) then
