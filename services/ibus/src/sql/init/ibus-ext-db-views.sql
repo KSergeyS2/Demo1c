@@ -59,6 +59,7 @@ create or replace view public.infobases_subscriptions_view as
 		ver.subrelease as subrelease,
 		ver.version as version,
 		ver.build as build,
+		ver.representation as full_version,
 		ag.name as agent_group_name,
 		ag.id as agent_group_id,
 		srv_gr.name as app_server_group,
@@ -95,24 +96,38 @@ create or replace view public.configurations_view as
 		conf.update_priority as configuration_update_priority,
 		conf.internal_name as configuration_internal_name,
 		conf.vendor as configuration_vendor,
-		ver.id as version_id,
-		ver.branch as branch_id,
-		ver.release as release,
-		ver.subrelease as subrelease,
-		ver.version as version,
-		ver.build as build
+		coalesce(ver.representation,'') as latest_full_version
 	from 
 		public.configurations as conf 
-		inner join public.latest_versions_of_configurations as lv on lv.configuration = conf.id
-		inner join public.configuration_versions as ver on ver.id = lv.version;
+		left join public.latest_versions_of_configurations as lv on lv.configuration = conf.id
+		left join public.configuration_versions as ver on ver.id = lv.version;
 
 create or replace view public.branches_view as
-	select id, name, configuration, is_available
+	select 
+		id as branch_id, 
+		name as branch_name, 
+		configuration as configuration_id, 
+		is_available as branch_is_available
 	from public.version_branches;
 
-create or replace view public.versions_view as
-	select id, branch, release, subrelease, version, build, is_available, update_priority
-	from public.configuration_versions;
+create or replace view public.versions_view as 
+	select 
+	    cv.id, 
+	    cv.branch, 
+	    cv.release, 
+	    cv.subrelease, 
+	    cv.version, 
+	    cv.build, 
+		cv.is_available, 
+	    cv.update_priority,
+		cv.representation as full_version,
+		cv.full_version_sort_key,
+	    case 
+	        when lv.version is not null then true 
+	        else false 
+	    end as version_is_current
+	from public.configuration_versions as cv
+	left join latest_versions_of_configurations as lv on lv.version = cv.id;
 
 create or replace view public.agent_groups_view as
 	select id, name, comment 
@@ -190,54 +205,39 @@ create or replace view public.servers_stat_of_not_updated_view as
 	from ts as ts 
 	group by dbms_hypervisor, dbms_hypervisor_id;
 
-create or replace view public.infobases_subscriptions_latest_releases_view as
-	select
-		coalesce(sub.id, 0) as subscription_id,
-		sub.is_active as subscription_is_active,
+create or replace view public.infobases_subscriptions_latest_releases_view AS
+SELECT
+		COALESCE(sub.id, 0) AS subscription_id,
+		sub.is_active AS subscription_is_active,
 		sub.site_id,
-		cl.id as client_id,
-		cl.sid as client_sid,
-		ib.id as infobase_id,
-		ib.name as infobase_name,
-		ib.error_count as update_error_count,
-		ib.external_id::varchar(36) as infobase_external_id,
-		srv_app.name as application_server,
-		srv_db.name as database_server,
-		conf.name as configuration_name,
-		conf.id as configuration_id,
-		ver.release,
-		ver.subrelease,
-		ver.version,
-		ver.build,
-		coalesce(latest_version.release, 0) as latest_version_release,
-		coalesce(latest_version.subrelease, 0) as latest_version_subrelease,
-		coalesce(latest_version.version, 0) as latest_version_version,
-		coalesce(latest_version.build, 0) as latest_version_build,
-		latest_versions_of_configurations.configuration as latest_id_conf,
-		case
-			when ver.release <> coalesce(latest_version.release::integer, 0) then false
-			when ver.subrelease <> coalesce(latest_version.subrelease::integer, 0) then false
-			when ver.version <> coalesce(latest_version.version::integer, 0) then false
-			when ver.build <> coalesce(latest_version.build::integer, 0) then false
-			else true
-		end as is_latest_version,
-		ag.name as agent_group_name,
-		concat_ws('.', ver.release, ver.subrelease, ver.version, ver.build) as full_version,
-		concat_ws('.', latest_version.release, latest_version.subrelease, latest_version.version, 
-			latest_version.build) as full_latest_version
-	from public.infobases as ib
-		inner join public.subscriptions sub on sub.infobase = ib.id and sub.is_active = true
-		inner join public.clients as cl on cl.id = ib.client
-		inner join public.servers as srv_app on ib.application_server = srv_app.id
-		inner join public.servers as srv_db on ib.database_server = srv_db.id
-		inner join public.configurations as conf on ib.configuration = conf.id
-		inner join public.configuration_versions as ver on ib.version = ver.id
-		left join latest_versions_of_configurations as latest_versions_of_configurations 
-			on conf.id = latest_versions_of_configurations.configuration
-		left join configuration_versions as latest_version 
-			on latest_versions_of_configurations.version = latest_version.id
-		inner join public.server_groups as srv_gr on srv_app.server_group = srv_gr.id
-		inner join public.agent_groups as ag on srv_gr.agent_group = ag.id;
+		cl.id AS client_id,
+		cl.sid AS client_sid,
+		ib.id AS infobase_id,
+		ib.name AS infobase_name,
+		ib.error_count AS update_error_count,
+		ib.external_id::varchar(36) AS infobase_external_id,
+		srv_app.name AS application_server,
+		srv_db.name AS database_server,
+		conf.name AS configuration_name,
+		conf.id AS configuration_id,
+		ver.representation AS full_version,
+		latest_version.representation AS full_latest_version,
+		CASE
+				WHEN ver.representation <> latest_version.representation THEN false
+				ELSE true
+		END AS is_latest_version,
+		ag.name AS agent_group_name
+FROM public.infobases ib
+JOIN public.subscriptions sub ON sub.infobase = ib.id AND sub.is_active = true
+JOIN public.clients cl ON cl.id = ib.client
+JOIN public.servers srv_app ON ib.application_server = srv_app.id
+JOIN public.servers srv_db ON ib.database_server = srv_db.id
+JOIN public.configurations conf ON ib.configuration = conf.id
+JOIN public.configuration_versions ver ON ib.version = ver.id
+LEFT JOIN public.latest_versions_of_configurations lvc ON conf.id = lvc.configuration
+LEFT JOIN public.configuration_versions latest_version ON lvc.version = latest_version.id
+JOIN public.server_groups srv_gr ON srv_app.server_group = srv_gr.id
+JOIN public.agent_groups ag ON srv_gr.agent_group = ag.id;
 
 create or replace view public.server_groups_view as
 	select 

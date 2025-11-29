@@ -636,53 +636,56 @@ create or replace function public.agent_heartbeat(
 
 create or replace function public.update_task_state(
 		task_id integer,
-		event_timestamp timestamp,
-		in_event_type varchar(100),
+		event_timestamp timestamp without time zone,
+		in_event_type character varying,
 		in_description text,
-		in_current_version varchar(19) = null, 
-		in_target_version varchar(19) = null,
-		number_of_stages_planned integer = null,
-		stage_id uuid = null, 
-		step_id uuid = null,
-		in_error_code integer = null,
-		in_error_description text = null)
-	returns text
-	language 'plpgsql'
-	as $body$
-		declare
-			exception_message text;
-			exception_sql_state text;
-			event_type_id int;
-			infobase_id int;
-			h_stage_id uuid;
-			nothing record;
-			version_id int;
-			version_parts varchar[];
-			l_release smallint;
-			l_subrelease smallint;
-			l_version smallint;
-			l_build smallint;
-			l_target_version varchar;
-			conf_id int;
-		begin
-			event_type_id = public.event_type(in_event_type);
-			if event_type_id is null then
+		in_current_version character varying default null::character varying,
+		in_target_version character varying default null::character varying,
+		number_of_stages_planned integer default null::integer,
+		stage_id uuid default null::uuid,
+		step_id uuid default null::uuid,
+		in_error_code integer default null::integer,
+		in_error_description text default null::text
+)
+returns text
+language 'plpgsql'
+cost 100
+volatile parallel unsafe
+as $body$
+declare
+		exception_message text;
+		exception_sql_state text;
+		event_type_id int;
+		infobase_id int;
+		h_stage_id uuid;
+		nothing record;
+		version_id int;
+		version_parts varchar[];
+		l_release smallint;
+		l_subrelease smallint;
+		l_version smallint;
+		l_build smallint;
+		l_target_version varchar;
+		conf_id int;
+begin
+		event_type_id := public.event_type(in_event_type);
+		if event_type_id is null then
 				return jsonb_pretty(jsonb_build_object(
-					'code', 2200, -- НекорректныйЗапрос 
-					'details', 'Event type not found', 
-					'inner_error', null,
-					'result', null));
-			end if;
+						'code', 2200, -- некорректныйзапрос 
+						'details', 'event type not found', 
+						'inner_error', null,
+						'result', null));
+		end if;
 
-			if not exists(select id from public.tasks_in_progress as tip where tip.id = task_id) then
+		if not exists(select id from public.tasks_in_progress as tip where tip.id = task_id) then
 				return jsonb_pretty(jsonb_build_object(
-					'code', 2204, -- НеНайденоОшибка
-					'details', concat('Can''t find active task with id ', task_id),
-					'inner_error', null,
-					'result', null));
-			end if;
+						'code', 2204, -- ненайденоошибка
+						'details', concat('can''t find active task with id ', task_id),
+						'inner_error', null,
+						'result', null));
+		end if;
 
-			if in_event_type = 'TaskStart' or in_event_type = 'TaskFinish' then
+		if in_event_type = 'TaskStart' or in_event_type = 'TaskFinish' then
 
 				insert into public.update_history_task_events 
 				(task, event_type, date, description, current_version, target_version, stages_planned) 
@@ -690,177 +693,190 @@ create or replace function public.update_task_state(
 				in_target_version, number_of_stages_planned);
 				
 				if in_event_type = 'TaskFinish' then
-					-- TODO: Atomic operation here might be a problem because conf version should be in IBUS DB, but if
-					-- it's not for
-					-- some reason then we'll lose info about TaskFinish event, deletion from tasks_in_progress and the
-					-- task 
-					-- will be interrupted later by heartbeat inactivity. Might want to do a separate transaction for 
-					-- version update and write an internal error if version not found but execute everything else 
-					-- regardless.
+						-- todo: atomic operation here might be a problem because conf version should be in ibus db, but if
+						-- it's not for
+						-- some reason then we'll lose info about taskfinish event, deletion from tasks_in_progress and the
+						-- task 
+						-- will be interrupted later by heartbeat inactivity. might want to do a separate transaction for 
+						-- version update and write an internal error if version not found but execute everything else 
+						-- regardless.
 
-					delete from public.tasks_in_progress where id = task_id;
+						delete from public.tasks_in_progress where id = task_id;
 
-					-- TODO: Use in_current_version instead of in_target_version?
-					begin
-						version_parts = string_to_array(in_target_version, '.');
-						l_release = version_parts[1]::smallint;
-						l_subrelease = version_parts[2]::smallint;
-						l_version = version_parts[3]::smallint;
-						l_build = version_parts[4]::smallint;
-					exception 
-						when others then
-							return jsonb_pretty(jsonb_build_object(
-								'code', 2200, -- НекорректныйЗапрос 
-								'details', 'Can''t convert target version into numeric', 
-								'inner_error', null,
-								'result', null));
-					end;
+						-- todo: use in_current_version instead of in_target_version?
+						begin
+								version_parts := string_to_array(in_target_version, '.');
+								l_release := version_parts[1]::smallint;
+								l_subrelease := version_parts[2]::smallint;
+								l_version := version_parts[3]::smallint;
+								l_build := version_parts[4]::smallint;
+						exception 
+								when others then
+										return jsonb_pretty(jsonb_build_object(
+												'code', 2200, -- некорректныйзапрос 
+												'details', 'can''t convert target version into numeric', 
+												'inner_error', null,
+												'result', null));
+						end;
 
-					select ib.configuration, ib.id 
-					into conf_id, infobase_id 
-					from public.tasks as tasks inner join public.infobases as ib on ib.id = tasks.infobase
-					where tasks.id = task_id;
+						select ib.configuration, ib.id 
+						into conf_id, infobase_id 
+						from public.tasks as tasks 
+						inner join public.infobases as ib on ib.id = tasks.infobase
+						where tasks.id = task_id;
 
-					select cv.id 
-					into version_id
-					from public.configuration_versions as cv
-						inner join version_branches as cb on cv.branch = cb.id
-						inner join configurations as cf on cb.configuration = cf.id and cf.id = conf_id
-					where release = l_release and subrelease = l_subrelease and version = l_version and build = l_build;
-					
-					if not found then
-						return jsonb_pretty(jsonb_build_object(
-							'code', 2204, -- НеНайденоОшибка
-							'details', concat('Can''t find version ', in_target_version),
-							'inner_error', null,
-							'result', null));
-					end if;
+						select cv.id 
+						into version_id
+						from public.configuration_versions as cv
+								inner join version_branches as cb on cv.branch = cb.id
+								inner join configurations as cf on cb.configuration = cf.id and cf.id = conf_id
+						where release = l_release 
+								and subrelease = l_subrelease 
+								and version = l_version 
+								and build = l_build
+								and cv.representation = in_target_version;  -- changed: проверка строкового представления
 
-					update public.infobases 
-					set version = version_id, backoff_till = null, backoff_next_increment = null 
-					where id = infobase_id;
+						if not found then
+								return jsonb_pretty(jsonb_build_object(
+										'code', 2204, -- ненайденоошибка
+										'details', concat('can''t find version ', in_target_version),
+										'inner_error', null,
+										'result', null));
+						end if;
+
+						update public.infobases 
+						set version = version_id, backoff_till = null, backoff_next_increment = null 
+						where id = infobase_id;
 				end if;
 
-			elseif in_event_type in ('StageStart', 'StageFinish') then
+		elseif in_event_type in ('StageStart', 'StageFinish') then
 
 				if stage_id is null then
-					return jsonb_pretty(jsonb_build_object(
-						'code', 2200, -- НекорректныйЗапрос
-						'details', 'Stage id is required', 
-						'inner_error', null,
-						'result', null));
+						return jsonb_pretty(jsonb_build_object(
+								'code', 2200, -- некорректныйзапрос
+								'details', 'stage id is required', 
+								'inner_error', null,
+								'result', null));
 				end if;
 				select id into h_stage_id from public.update_history_stages where id = stage_id;
 
 				if not found then
-					insert into public.update_history_stages (id, task, current_version, target_version)
-						values (stage_id, task_id, in_current_version, in_target_version);
+						insert into public.update_history_stages (id, task, current_version, target_version)
+								values (stage_id, task_id, in_current_version, in_target_version);
 				end if;
 
-				insert into public.update_history_stage_events (stage, event_type, date) values (stage_id, event_type_id,
-					event_timestamp);
+				insert into public.update_history_stage_events (stage, event_type, date) 
+				values (stage_id, event_type_id, event_timestamp);
 
-			elseif in_event_type in ('InfobaseSessionsStartBanOn', 'InfobaseBackup', 'ConfigFileApplication', 
-									'ThinClientStartSSLHandlersActivation', 'InfobaseSessionsStartBanOff') then
+		elseif in_event_type in ('InfobaseSessionsStartBanOn', 'InfobaseBackup', 'ConfigFileApplication', 
+														 'ThinClientStartSSLHandlersActivation', 'InfobaseSessionsStartBanOff') then
 				if stage_id is null then
-					return jsonb_pretty(jsonb_build_object(
-						'code', 2200, -- НекорректныйЗапрос
-						'details', 'Stage id is required',
-						'inner_error', null, 
-						'result', null));
+						return jsonb_pretty(jsonb_build_object(
+								'code', 2200, -- некорректныйзапрос
+								'details', 'stage id is required',
+								'inner_error', null, 
+								'result', null));
 				end if;
 
-				insert into public.update_history_step_events (id, task, event_type, stage, date, description)
-					values (step_id, task_id, event_type_id, stage_id, event_timestamp, in_description);
+				insert into public.update_history_step_events 
+						(id, task, event_type, stage, date, description)
+				values 
+						(step_id, task_id, event_type_id, stage_id, event_timestamp, in_description);
 
-			elseif in_event_type = 'Error' then
+		elseif in_event_type = 'Error' then
 
-				-- TODO: This is not an error per se. I should think of a way to work with different codes
+				-- todo: this is not an error per se. i should think of a way to work with different codes
 				if in_error_code is not null and in_error_code = 101 then -- conf version is up to date
 
-					select ib.configuration, ib.id 
-					into conf_id, infobase_id 
-					from public.tasks as tasks 
-						inner join public.infobases as ib on ib.id = tasks.infobase
-					where tasks.id = task_id;
+						select ib.configuration, ib.id 
+						into conf_id, infobase_id 
+						from public.tasks as tasks 
+								inner join public.infobases as ib on ib.id = tasks.infobase
+						where tasks.id = task_id;
 
-					insert into public.update_history_errors (infobase, task, date, description, error_code,
-						error_description, error_stage, error_step) values (infobase_id, task_id, event_timestamp, 
-						in_description, in_error_code, in_error_description, stage_id, step_id);
+						insert into public.update_history_errors 
+								(infobase, task, date, description, error_code, error_description, error_stage, error_step) 
+						values 
+								(infobase_id, task_id, event_timestamp, in_description, in_error_code, in_error_description, stage_id, step_id);
 
-					delete from public.tasks_in_progress where id = task_id;
+						delete from public.tasks_in_progress where id = task_id;
 
-					-- TODO: Atomic operation here might be a problem because conf version should be in IBUS DB, but if
-					-- it's not for
-					-- some reason then we'll lose info about this event, deletion from tasks_in_progress and the task 
-					-- will be interrupted later by heartbeat inactivity. Might want to do a separate transaction for 
-					-- version update and write an internal error if version not found but execute everything else
-					-- regardless.
-					select target_version into l_target_version from public.tasks where id = task_id;
-					version_parts = string_to_array(l_target_version, '.');
-					l_release = version_parts[1]::smallint;
-					l_subrelease = version_parts[2]::smallint;
-					l_version = version_parts[3]::smallint;
-					l_build = version_parts[4]::smallint;
+						-- todo: atomic operation here might be a problem because conf version should be in ibus db, but if
+						-- it's not for
+						-- some reason then we'll lose info about this event, deletion from tasks_in_progress and the task 
+						-- will be interrupted later by heartbeat inactivity. might want to do a separate transaction for 
+						-- version update and write an internal error if version not found but execute everything else
+						-- regardless.
+						select target_version into l_target_version from public.tasks where id = task_id;
+						version_parts := string_to_array(l_target_version, '.');
+						l_release := version_parts[1]::smallint;
+						l_subrelease := version_parts[2]::smallint;
+						l_version := version_parts[3]::smallint;
+						l_build := version_parts[4]::smallint;
 
-					select cv.id into version_id
-					from public.configuration_versions as cv
-						inner join version_branches as cb on cv.branch = cb.id
-						inner join configurations as cf on cb.configuration = cf.id and cf.id = conf_id
-					where
-						release = l_release and subrelease = l_subrelease and version = l_version and build = l_build;
-					
-					if not found then
-						return jsonb_pretty(jsonb_build_object(
-							'code', 2204, -- НеНайденоОшибка
-							'details', concat('Can''t update infobase information: can''t find version ',
-								in_target_version),
-							'inner_error', null,
-							'result', null));
-					end if;
+						select cv.id 
+						into version_id
+						from public.configuration_versions as cv
+								inner join version_branches as cb on cv.branch = cb.id
+								inner join configurations as cf on cb.configuration = cf.id and cf.id = conf_id
+						where
+								release = l_release 
+								and subrelease = l_subrelease 
+								and version = l_version 
+								and build = l_build
+								and cv.representation = l_target_version;  -- changed: проверка строкового представления
+						
+						if not found then
+								return jsonb_pretty(jsonb_build_object(
+										'code', 2204, -- ненайденоошибка
+										'details', concat('can''t update infobase information: can''t find version ', in_target_version),
+						   
+										'inner_error', null,
+										'result', null));
+						end if;
 
-					update public.infobases 
-					set version = version_id, backoff_till = null, backoff_next_increment = null 
-					where id = infobase_id;
+						update public.infobases 
+						set version = version_id, backoff_till = null, backoff_next_increment = null 
+						where id = infobase_id;
 
 				elseif in_error_code is not null and in_error_code in (202, 300, 301, 304, 305, 306) then -- unsubscribe
 
-					select infobase into infobase_id from public.tasks where id = task_id;
-					select * into nothing from public.terminate_failed_task(infobase_id, task_id, event_timestamp,
-						in_description, in_error_code, in_error_description, stage_id, step_id);
-					delete from public.subscriptions where infobase = infobase_id;
-					-- TODO: Add a queue for site exchange. Exchange itself shoud be done by the app as a scheduled task.
-					-- Logs should be written by the service, queue cleared. This DB should not store exchange logs or
-					-- results.
+						select infobase into infobase_id from public.tasks where id = task_id;
+						select * into nothing from public.terminate_failed_task(infobase_id, task_id, event_timestamp,
+								in_description, in_error_code, in_error_description, stage_id, step_id);
+						delete from public.subscriptions where infobase = infobase_id;
+						-- todo: add a queue for site exchange. exchange itself shoud be done by the app as a scheduled task.
+						-- logs should be written by the service, queue cleared. this db should not store exchange logs or
+						-- results.
 				else
-					select infobase into infobase_id from public.tasks where id = task_id;
-					select * into nothing from public.terminate_failed_task(infobase_id, task_id, event_timestamp,      
-						in_description, in_error_code, in_error_description, stage_id, step_id);
+						select infobase into infobase_id from public.tasks where id = task_id;
+						select * into nothing from public.terminate_failed_task(infobase_id, task_id, event_timestamp,      
+								in_description, in_error_code, in_error_description, stage_id, step_id);
 				end if;
-			else
+		else
 				return jsonb_pretty(jsonb_build_object(
-					'code', 2200, -- НекорректныйЗапрос
-					'details', concat('Unknown event type: ', in_event_type), 
-					'inner_error', null,
-					'result', null));
-			end if;
+						'code', 2200, -- некорректныйзапрос
+						'details', concat('unknown event type: ', in_event_type), 
+						'inner_error', null,
+						'result', null));
+		end if;
 
-			return jsonb_pretty(jsonb_build_object(
+		return jsonb_pretty(jsonb_build_object(
 				'code', 4300,
 				'details', null, 
 				'inner_error', null,
 				'result', null));
-		exception
-			when others then
+exception
+		when others then
 				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
 				return jsonb_pretty(jsonb_build_object(
-					'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
-					'details', null,
-					'inner_error', format('sql_state = %s; exception_message = %s;', 
-						exception_sql_state, exception_message),
-					'result', null));
-		end;
-	$body$;
+						'code', 2130, -- неизвестнаяошибкасерверсубд
+						'details', null,
+						'inner_error', format('sql_state = %s; exception_message = %s;', 
+								exception_sql_state, exception_message),
+						'result', null));
+end;
+$body$;
 
 create or replace function public.get_subscriptions(
 		in client_sid varchar)
@@ -908,7 +924,7 @@ create or replace function public.get_subscriptions_filter(
 		in_external_id uuid = null)
 	returns text
 	language 'plpgsql'
-	as $body$
+AS $BODY$
 		declare
 			exception_message text;
 			exception_sql_state text;
@@ -932,7 +948,7 @@ create or replace function public.get_subscriptions_filter(
 					srv_app.name as application_server,
 					conf.internal_name as configuration_internal_name,
 					conf.name as configuration_name,
-					format('%s.%s.%s.%s', cv.release, cv.subrelease, cv.version, cv.build ) as configuration_version,
+					cv.representation as configuration_version,
 					case sub.is_active
 						when true then 'active'
 						when false then 'not_active'
@@ -977,7 +993,8 @@ create or replace function public.get_subscriptions_filter(
 						exception_sql_state, exception_message),
 					'result', empty_array));
 		end;
-	$body$;
+	
+$BODY$;
 
 create or replace function public.get_last_update_state_filter(
 		in_client_sid varchar(60) = null,
@@ -1624,7 +1641,7 @@ create or replace function public.subscribe(
 			end if;
 
 			-- version
-			select cv.id, format('%s.%s.%s.%s', cv.release, cv.subrelease, cv.version, cv.build)
+			select cv.id, cv.representation --Вместо склейки
 			into version_id, version_full
 			from public.configuration_versions as cv
 				inner join public.version_branches as cb on cv.branch = cb.id
@@ -1820,386 +1837,983 @@ create or replace function public.unsubscribe_by_site_id(
 	$body$;
 
 create or replace function public.get_task(
-		in_agent_host varchar(100), 
-		in_agent_token varchar)
-	returns text
-	language 'plpgsql'
-	as $body$
-		declare
-			exception_message text;
-			exception_sql_state text;
-			empty_array varchar[] = '{}';
-			srv_type integer;
-			agent_host_id integer;
-			agent_host_thread_limit smallint;
-			agent_host_is_available boolean;
-			new_server record;
-			agent_description record;
-			block_all record;
-			block_all_is_on boolean;
-			agent_host_tasks_in_progress integer;
-			priority_update_eligible_period interval;
-			chosen_task record;
-			created_task record;
-			target_version_string varchar;
-			row_count int;
-			-- agent_group_id int;
-		begin
-			srv_type = server_type('agent_host');
+	in_agent_host character varying,
+	in_agent_token character varying)
+		RETURNS text
+		LANGUAGE 'plpgsql'
+as $body$
+				declare
+					exception_message text;
+					exception_sql_state text;
+					empty_array varchar[] = '{}';
+					srv_type integer;
+					agent_host_id integer;
+					agent_host_thread_limit smallint;
+					agent_host_is_available boolean;
+					new_server record;
+					agent_description record;
+					block_all record;
+					block_all_is_on boolean;
+					agent_host_tasks_in_progress integer;
+					priority_update_eligible_period interval;
+					chosen_task record;
+					created_task record; 
+					row_count int;
+					-- agent_group_id int;
+				begin
+					srv_type = server_type('agent_host');
 
-			select id, update_thread_limit, is_available
-			into agent_host_id, agent_host_thread_limit, agent_host_is_available
-			from public.servers
-			where name = in_agent_host and server_type = srv_type;
-				
-			if not found then
-				return jsonb_pretty(jsonb_build_object(
-					'code', 2204, -- НеНайденоОшибка
-					'details', format('Agent host %s not registered', in_agent_host),
-					'inner_error', null,
-					'result', empty_array));
-			end if;
-			
-			select id, host, token, agent_group
-			into agent_description
-			from public.agents
-			where host = agent_host_id and token = in_agent_token;
+					select id, update_thread_limit, is_available
+					into agent_host_id, agent_host_thread_limit, agent_host_is_available
+					from public.servers
+					where name = in_agent_host and server_type = srv_type;
+						
+					if not found then
+						return jsonb_pretty(jsonb_build_object(
+							'code', 2204, -- НеНайденоОшибка
+							'details', format('Agent host %s not registered', in_agent_host),
+							'inner_error', null,
+							'result', empty_array));
+					end if;
+					
+					select id, host, token, agent_group
+					into agent_description
+					from public.agents
+					where host = agent_host_id and token = in_agent_token;
 
-			if not found then
-				return jsonb_pretty(jsonb_build_object(
-					'code', 2204, -- НеНайденоОшибка
-					'details', 'Agent not registered',
-					'inner_error', null,
-					'result', empty_array));
-			end if;
+					if not found then
+						return jsonb_pretty(jsonb_build_object(
+							'code', 2204, -- НеНайденоОшибка
+							'details', 'Agent not registered',
+							'inner_error', null,
+							'result', empty_array));
+					end if;
 
-			select * into block_all from public.setting_value('all_servers_are_unavailable_for_updates');
-			if block_all is null or block_all.value_b is null then
-				block_all_is_on = false;
-			else
-				block_all_is_on = block_all.value_b;
-			end if;
+					select * into block_all from public.setting_value('all_servers_are_unavailable_for_updates');
+					if block_all is null or block_all.value_b is null then
+						block_all_is_on = false;
+					else
+						block_all_is_on = block_all.value_b;
+					end if;
 
-			if block_all_is_on = true then
-				return jsonb_pretty(jsonb_build_object(
-					'code', 3140, -- ВсеЦелевыеСервераНедоступны
-					'details', 'All servers were made unaccessible for updates by an admin', 
-					'inner_error', null,
-					'result', empty_array));
-			end if;
+					if block_all_is_on = true then
+						return jsonb_pretty(jsonb_build_object(
+							'code', 3140, -- ВсеЦелевыеСервераНедоступны
+							'details', 'All servers were made unaccessible for updates by an admin', 
+							'inner_error', null,
+							'result', empty_array));
+					end if;
 
-			if agent_host_is_available = false then
-				return jsonb_pretty(jsonb_build_object(
-					'code', 3141, -- ХостАгентаАвтообновленияИсключенИзДоступных
-					'details', format('Agent host %s was made unaccessible by an admin', in_agent_host), 
-					'inner_error', null,
-					'result', empty_array));
-			end if;
-			
-			select count(*) as count
-			into agent_host_tasks_in_progress
-			from public.tasks_in_progress as tip
-				inner join public.tasks as tasks
-					on tip.id = tasks.id and tasks.agent_host = agent_host_id;
+					if agent_host_is_available = false then
+						return jsonb_pretty(jsonb_build_object(
+							'code', 3141, -- ХостАгентаАвтообновленияИсключенИзДоступных
+							'details', format('Agent host %s was made unaccessible by an admin', in_agent_host), 
+							'inner_error', null,
+							'result', empty_array));
+					end if;
+					
+					select count(*) as count
+					into agent_host_tasks_in_progress
+					from public.tasks_in_progress as tip
+						inner join public.tasks as tasks
+							on tip.id = tasks.id and tasks.agent_host = agent_host_id;
 
-			if agent_host_tasks_in_progress is null or agent_host_tasks_in_progress >= agent_host_thread_limit then
-				return jsonb_pretty(jsonb_build_object(
-					'code', 3142, -- ПревышеноДопустимоеКолвоПотоковНаХостАгента
-					'details', format('Agent host %s max parallel updates limit (%s) exceeded',
-						in_agent_host, agent_host_thread_limit), 
-					'inner_error', null,
-					'result', empty_array));
-			end if;
+					if agent_host_tasks_in_progress is null or agent_host_tasks_in_progress >= agent_host_thread_limit then
+						return jsonb_pretty(jsonb_build_object(
+							'code', 3142, -- ПревышеноДопустимоеКолвоПотоковНаХостАгента
+							'details', format('Agent host %s max parallel updates limit (%s) exceeded',
+								in_agent_host, agent_host_thread_limit), 
+							'inner_error', null,
+							'result', empty_array));
+					end if;
 
-			select value_inval 
-			into priority_update_eligible_period 
-			from public.setting_value('priority_update_eligible_period');
+					select value_inval 
+					into priority_update_eligible_period 
+					from public.setting_value('priority_update_eligible_period');
 
-			-- get the set of app servers available to the current agent
-			create temp table current_agent_available_app_servers
-			on commit drop
-			as 
-			select s.id
-			from public.servers as s
-				inner join public.server_groups as sg 
-					on s.server_group = sg.id and sg.agent_group = agent_description.agent_group;
+					-- get the set of app servers available to the current agent
+					create temp table current_agent_available_app_servers
+					on commit drop
+					as 
+					select s.id
+					from public.servers as s
+						inner join public.server_groups as sg 
+							on s.server_group = sg.id and sg.agent_group = agent_description.agent_group;
 
-			lock table public.infobases in access exclusive mode;
-			
-			select
-				sub.id as sub_id,
-				ib.id as ib_id,
-				ib.name as ib_name,
-				ib.configuration as ib_conf,
-				ib.application_server as application_server,
-				ib.database_server as database_server,
-				case
-					when sub.created < (current_timestamp - priority_update_eligible_period) then false
-					else true
-				end as sub_priority_update,
-				app_srv.name as application_server_name,
-				db_srv.name as database_server_name,
-				conf.name as configuration_name,
-				conf.vendor as vendor,
-				latest_conf_version_data.release as latest_conf_ver_release,
-				latest_conf_version_data.subrelease as latest_conf_ver_subrelease,
-				latest_conf_version_data.version as latest_conf_ver_version,
-				latest_conf_version_data.build as latest_conf_ver_build,
-				latest_branch_version_data.is_available as latest_branch_ver_is_available
-			into
-				chosen_task
-			from
-				public.subscriptions as sub
-				inner join public.infobases as ib
-					on sub.is_active = true and sub.infobase = ib.id
-					and coalesce(ib.backoff_till, '0001-01-01 00:00:00') < current_timestamp
-				inner join public.servers as app_srv
-					on ib.application_server = app_srv.id and app_srv.is_available = true
-				inner join public.servers as db_srv
-					on ib.database_server = db_srv.id and db_srv.is_available = true
-				left join public.servers as db_hyperv
-					on db_srv.owner = db_hyperv.id
-				inner join public.configurations as conf
-					on ib.configuration = conf.id and conf.is_available = true
-				inner join public.latest_versions_of_configurations as latest_conf_version
-					on conf.id = latest_conf_version.configuration
-				inner join public.configuration_versions as latest_conf_version_data
-					on latest_conf_version.version = latest_conf_version_data.id
-				inner join public.configuration_versions as versions
-					on ib.version = versions.id
-					and versions.full_version_sort_key < latest_conf_version_data.full_version_sort_key
-				inner join public.version_branches as branches
-					on versions.branch = branches.id and branches.is_available = true
-				inner join public.latest_versions_of_branches as latest_branch_version
-					on latest_branch_version.branch = branches.id
-				inner join public.configuration_versions as latest_branch_version_data
-					on latest_branch_version.version = latest_branch_version_data.id
-				left join (
+					lock table public.infobases in access exclusive mode;
+					
 					select
-						infobase,
-						max(date) as last_activity
-					from 
-						public.user_activity
+						sub.id as sub_id,
+						ib.id as ib_id,
+						ib.name as ib_name,
+						ib.configuration as ib_conf,
+						ib.application_server as application_server,
+						ib.database_server as database_server,
+						case
+							when sub.created < (current_timestamp - priority_update_eligible_period) then false
+							else true
+						end as sub_priority_update,
+						app_srv.name as application_server_name,
+						db_srv.name as database_server_name,
+						conf.name as configuration_name,
+						conf.vendor as vendor,
+						latest_conf_version_data.representation as latest_conf_ver_representation,
+						latest_branch_version_data.is_available as latest_branch_ver_is_available																 
+					into
+						chosen_task
+					from
+						public.subscriptions as sub
+						inner join public.infobases as ib
+							on sub.is_active = true and sub.infobase = ib.id
+							and coalesce(ib.backoff_till, '0001-01-01 00:00:00') < current_timestamp
+						inner join public.servers as app_srv
+							on ib.application_server = app_srv.id and app_srv.is_available = true
+						inner join public.servers as db_srv
+							on ib.database_server = db_srv.id and db_srv.is_available = true
+						left join public.servers as db_hyperv
+							on db_srv.owner = db_hyperv.id
+						inner join public.configurations as conf
+							on ib.configuration = conf.id and conf.is_available = true
+						inner join public.latest_versions_of_configurations as latest_conf_version
+							on conf.id = latest_conf_version.configuration
+						inner join public.configuration_versions as latest_conf_version_data
+							on latest_conf_version.version = latest_conf_version_data.id
+						inner join public.configuration_versions as versions
+							on ib.version = versions.id
+							and versions.full_version_sort_key < latest_conf_version_data.full_version_sort_key
+						inner join public.version_branches as branches
+							on versions.branch = branches.id and branches.is_available = true
+						inner join public.latest_versions_of_branches as latest_branch_version
+							on latest_branch_version.branch = branches.id
+						inner join public.configuration_versions as latest_branch_version_data
+							on latest_branch_version.version = latest_branch_version_data.id
+						left join (
+							select
+								infobase,
+								max(date) as last_activity
+							from 
+								public.user_activity
+							where
+								user_activity.has_user_activity = true
+							group by infobase) as u_activity
+							on ib.id = u_activity.infobase
+						left join public.tasks_in_progress as ib_active_tasks
+							on ib.id = ib_active_tasks.infobase
+						left join (
+							select
+								tasks.application_server,
+								sum(1) as count
+							from public.tasks_in_progress as tip
+							inner join public.tasks as tasks
+								on tip.id = tasks.id and tasks.has_failed = false
+							group by tasks.application_server) as app_srv_active_tasks
+							on ib.application_server = app_srv_active_tasks.application_server
+						left join (
+							select
+								tasks.database_server,
+								sum(1) as count
+							from public.tasks_in_progress as tip
+							inner join public.tasks as tasks
+								on tip.id = tasks.id and tasks.has_failed = false
+							group by tasks.database_server) as db_srv_active_tasks
+							on ib.database_server = db_srv_active_tasks.database_server
+						left join (
+							select
+								servers.owner,
+								sum(1) as count
+							from public.tasks_in_progress as tip
+							inner join public.tasks as tasks
+								on tip.id = tasks.id
+							inner join public.servers as servers
+								on tasks.database_server = servers.id
+								and servers.owner is not null
+							group by servers.owner) as db_hyperv_active_tasks
+							on db_srv.owner = db_hyperv_active_tasks.owner
 					where
-						user_activity.has_user_activity = true
-					group by infobase) as u_activity
-					on ib.id = u_activity.infobase
-				left join public.tasks_in_progress as ib_active_tasks
-					on ib.id = ib_active_tasks.infobase
-				left join (
-					select
-						tasks.application_server,
-						sum(1) as count
-					from public.tasks_in_progress as tip
-					inner join public.tasks as tasks
-						on tip.id = tasks.id and tasks.has_failed = false
-					group by tasks.application_server) as app_srv_active_tasks
-					on ib.application_server = app_srv_active_tasks.application_server
-				left join (
-					select
-						tasks.database_server,
-						sum(1) as count
-					from public.tasks_in_progress as tip
-					inner join public.tasks as tasks
-						on tip.id = tasks.id and tasks.has_failed = false
-					group by tasks.database_server) as db_srv_active_tasks
-					on ib.database_server = db_srv_active_tasks.database_server
-				left join (
-					select
-						servers.owner,
-						sum(1) as count
-					from public.tasks_in_progress as tip
-					inner join public.tasks as tasks
-						on tip.id = tasks.id
-					inner join public.servers as servers
-						on tasks.database_server = servers.id
-						and servers.owner is not null
-					group by servers.owner) as db_hyperv_active_tasks
-					on db_srv.owner = db_hyperv_active_tasks.owner
-			where
-				ib_active_tasks.infobase is null
-				and coalesce(app_srv_active_tasks.count, 0) < app_srv.update_thread_limit
-				and coalesce(db_srv_active_tasks.count, 0) < db_srv.update_thread_limit
-				and coalesce(db_hyperv_active_tasks.count, 0) < coalesce(db_hyperv.update_thread_limit, 1)
-				and ib.application_server in (select id from current_agent_available_app_servers)
-			order by 
-				sub_priority_update desc, app_srv.update_priority desc, db_srv.update_priority desc, 
-				conf.update_priority desc, versions.update_priority desc, ib.error_count asc, 
-				coalesce(u_activity.last_activity, '0001-01-01') desc;
+						ib_active_tasks.infobase is null
+						and coalesce(app_srv_active_tasks.count, 0) < app_srv.update_thread_limit
+						and coalesce(db_srv_active_tasks.count, 0) < db_srv.update_thread_limit
+						and coalesce(db_hyperv_active_tasks.count, 0) < coalesce(db_hyperv.update_thread_limit, 1)
+						and ib.application_server in (select id from current_agent_available_app_servers)
+					order by 
+						sub_priority_update desc, app_srv.update_priority desc, db_srv.update_priority desc, 
+						conf.update_priority desc, versions.update_priority desc, ib.error_count asc, 
+						coalesce(u_activity.last_activity, '0001-01-01') desc;
 
-			if not found then
-				return jsonb_pretty(jsonb_build_object(
-					'code', 4304, -- НеНайденоОК
-					'details', 'No infobases are eligible for updates', 
-					'inner_error', null,
-					'result', empty_array));
-			end if;
+					if not found then
+						return jsonb_pretty(jsonb_build_object(
+							'code', 4304, -- НеНайденоОК
+							'details', 'No infobases are eligible for updates', 
+							'inner_error', null,
+							'result', empty_array));
+					end if;
 
-			target_version_string = concat_ws('.', chosen_task.latest_conf_ver_release, 
-				chosen_task.latest_conf_ver_subrelease, chosen_task.latest_conf_ver_version, 
-				chosen_task.latest_conf_ver_build);
+					insert into public.tasks (
+						id, 
+						infobase, 
+						agent, 
+						created, 
+						has_failed, 
+						priority_update, 
+						target_version, 
+						application_server, 
+						database_server, 
+						agent_host) 
+					values (
+						default, 
+						chosen_task.ib_id, 
+						agent_description.id, 
+						current_timestamp, 
+						default, 
+						chosen_task.sub_priority_update, 
+						chosen_task.latest_conf_ver_representation, 
+						chosen_task.application_server, 
+						chosen_task.database_server, 
+						agent_host_id) 
+					returning * into created_task;
 
-			insert into public.tasks (
-				id, 
-				infobase, 
-				agent, 
-				created, 
-				has_failed, 
-				priority_update, 
-				target_version, 
-				application_server, 
-				database_server, 
-				agent_host) 
-			values (
-				default, 
-				chosen_task.ib_id, 
-				agent_description.id, 
-				current_timestamp, 
-				default, 
-				chosen_task.sub_priority_update, 
-				target_version_string, 
-				chosen_task.application_server, 
-				chosen_task.database_server, 
-				agent_host_id) 
-			returning * into created_task;
+					begin
+						insert into public.tasks_in_progress (id, infobase) values (created_task.id, created_task.infobase);
+					exception
+						when unique_violation then
+						get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
+						return jsonb_pretty(jsonb_build_object(
+							'code', 2144, -- ДублирующееЗаданиеОбновленияИБ
+							'details', 'Duplicate task due to concurrent requests. Repeat request to get a correct task.',
+							'inner_error', format('sql_state = %s; exception_message = %s;', 
+								exception_sql_state, exception_message),
+							'result', empty_array));
+					end;
 
-			begin
-				insert into public.tasks_in_progress (id, infobase) values (created_task.id, created_task.infobase);
-			exception
-				when unique_violation then
-				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
-				return jsonb_pretty(jsonb_build_object(
-					'code', 2144, -- ДублирующееЗаданиеОбновленияИБ
-					'details', 'Duplicate task due to concurrent requests. Repeat request to get a correct task.',
-					'inner_error', format('sql_state = %s; exception_message = %s;', 
-						exception_sql_state, exception_message),
-					'result', empty_array));
-			end;
+					return jsonb_pretty(jsonb_build_object(
+						'code', 4301, -- Создано
+						'details', null, 
+						'inner_error', null,
+						'result', json_build_object(
+							'task_id', created_task.id, 
+							'target_version', created_task.target_version,
+							'queryData', row_to_json(chosen_task))));
+				exception
+					when others then
+						get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
+						return jsonb_pretty(jsonb_build_object(
+							'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
+							'details', null,
+							'inner_error', format('sql_state = %s; exception_message = %s;', 
+								exception_sql_state, exception_message),
+							'result', empty_array));
+				end;			
+$body$;
 
+create or replace function public.create_configuration_version(
+	in_branch_id integer,
+	in_version_str varchar,
+	in_is_is_available boolean default true,
+	in_update_priority integer default 0,
+	in_is_latest_version boolean default false
+)
+returns text
+language 'plpgsql'
+cost 100
+volatile parallel unsafe
+as $body$
+declare
+	exception_message text;
+	exception_sql_state text;
+	exception_detail text;
+	result record;
+	version_parts varchar[];
+	l_release smallint;
+	l_subrelease smallint;
+	l_version smallint;
+	l_build smallint;
+	configuration_id integer;
+	is_latest_version boolean;
+	final_result json;
+	makeLatest  boolean;
+begin
+	begin
+		is_latest_version = false;
+		-- проверка существования ветки
+		select configuration 
+		from public.version_branches 
+		where id = in_branch_id into configuration_id;
+		
+		if not found then 
 			return jsonb_pretty(jsonb_build_object(
-				'code', 4301, -- Создано
-				'details', null, 
+				'code', 2204, 
+				'details', 'branch is not found', 
 				'inner_error', null,
-				'result', json_build_object(
-					'task_id', created_task.id, 
-					'target_version', target_version_string,
-					'queryData', row_to_json(chosen_task))));
+				'result', null));      
+		end if;
+
+		-- разбор версии
+		version_parts := string_to_array(in_version_str, '.');
+
+		if array_length(version_parts, 1) <> 4 then
+			return jsonb_pretty(jsonb_build_object(
+				'code', 2200, 
+				'details', 'invalid version format, expected n.n.n.n', 
+				'inner_error', null,
+				'result', null));    
+		end if;
+
+
+		perform 1
+		from latest_versions_of_configurations as lv
+		where lv.configuration = configuration_id;
+
+		if not found or in_is_latest_version = true then 
+			
+			makeLatest = true; 
+			if in_is_is_available = false then 
+
+				return jsonb_pretty(jsonb_build_object(
+					'code', 2200, 
+					'details', 'An unavailable version cannot be the current one.', 
+					'inner_error', null,
+					'result', null));    
+		
+			end if;
+		
+		end if;
+
+		begin
+			l_release := version_parts[1]::smallint;
+			l_subrelease := version_parts[2]::smallint;
+			l_version := version_parts[3]::smallint;
+			l_build := version_parts[4]::smallint;
 		exception
 			when others then
-				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate;
-				return jsonb_pretty(jsonb_build_object(
+						return jsonb_pretty(jsonb_build_object(
+				'code', 2200, 
+				'details', 'version format contains non-numeric parts', 
+				'inner_error', null,
+				'result', null));    
+		end;
+
+		-- вставка новой версии
+		insert into public.configuration_versions
+			(id, branch, release, subrelease, version, build, representation, is_available, update_priority)
+		values
+			(default, in_branch_id, l_release, l_subrelease, l_version, l_build, in_version_str, true, 0)
+		returning * into result;
+
+		if makeLatest = true then 
+			insert into public.latest_versions_of_configurations (configuration, version)  values (configuration_id, result.id) 
+			on conflict (configuration) do update set version = result.id;			
+			is_latest_version = true;
+		end if;
+
+		final_result = (
+    		select jsonb_build_object(
+        'id', result.id,
+        'branch', result.branch, 
+        'release', result.release,
+        'subrelease', result.subrelease,
+        'version', result.version,
+        'build', result.build,
+        'representation', result.representation,
+        'is_available', result.is_available,
+        'update_priority', result.update_priority,
+        'is_latest_version', is_latest_version
+   				 )
+		);
+
+		return jsonb_pretty(jsonb_build_object(
+			'code', 4300, 
+			'details', null, 
+			'inner_error', null,
+			'result', final_result));
+
+	exception
+		when others then
+ 		get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate, exception_detail = pg_exception_detail;
+		
+		return jsonb_pretty(jsonb_build_object(
+			'code', 2130, -- неизвестнаяошибкасервесубд
+			'details', null,
+			'inner_error', format('sql_state = %s; exception_message = %s;', 
+			exception_sql_state, exception_message),
+			'result', null));
+	end;
+end;
+$body$;
+
+create or replace function public.delete_configuration_version(in_id integer, in_is_test boolean)
+returns text
+language plpgsql
+as $body$
+declare
+	exception_message text;
+	exception_sql_state text;
+	exception_detail text;
+begin
+	
+	delete from public.configuration_versions where id = in_id;	
+	if not found then
+		return jsonb_pretty(jsonb_build_object(
+			'code', 2204, 
+			'details', 'configuration_version is not found', 
+			'inner_error', null,
+			'result', null));    
+	end if;
+
+	if in_is_test = true then 
+		raise exception 'TEST_FK_NOT_EXISTS';
+	End if;
+
+	return jsonb_pretty(jsonb_build_object(
+		'code', 4300, 
+		'details', null, 
+		'inner_error', null,
+		'result', jsonb_build_object('id', in_id, 'message', 'configuration_version deleted')));
+
+exception
+	when others then
+		get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate,
+			exception_detail = pg_exception_detail;
+
+		 if  exception_sql_state ='23503' then
+		 	return jsonb_pretty(jsonb_build_object(
+					'code', 2208, 
+					'details', 'Cannot delete record: foreign key constraint violation', 
+					'inner_error', format('sql_state = %s; exception_message = %s;', 
+						exception_sql_state, exception_message),
+					'result', jsonb_build_object('id', in_id, 'message', 'configuration_version was not deleted')));
+		 
+		 elseif in_is_test = true and exception_message  LIKE '%TEST_FK_NOT_EXISTS%' then 
+			 	return jsonb_pretty(jsonb_build_object(
+					'code', 4300, 
+					'details', null, 
+					'inner_error', null,
+					'result', jsonb_build_object('id', in_id, 'message', 'configuration_version was not deleted')));
+		else 
+					return jsonb_pretty(jsonb_build_object(
+						'code', 2130, -- неизвестнаяошибкасервесубд
+						'details', null,
+						'inner_error', format('sql_state = %s; exception_message = %s;', 
+						exception_sql_state, exception_message),
+						'result', null));
+
+		end if;	 
+end;
+$body$;
+
+	create or replace function public.create_configuration(
+	in_internal_name varchar,
+	in_name varchar,
+	in_vendor varchar,
+	in_is_available boolean default true,
+	in_update_priority integer default 0
+)
+returns text
+language plpgsql
+as $body$
+declare
+	code smallint;
+	exception_message text;
+	exception_sql_state text;
+	exception_detail text;
+	v_id integer;
+	result record;
+begin
+	insert into public.configurations (internal_name, name, vendor, is_available, update_priority)
+	values (in_internal_name, in_name, in_vendor, in_is_available, in_update_priority)
+	returning * into result;
+
+	return jsonb_pretty(jsonb_build_object(
+	'code', 4300, -- Создано
+	'details', null, 
+	'inner_error', null,
+	'result', row_to_json(result)));
+
+exception
+	when others then
+		get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate,
+				exception_detail = pg_exception_detail;
+		return jsonb_pretty(jsonb_build_object(
 					'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
 					'details', null,
 					'inner_error', format('sql_state = %s; exception_message = %s;', 
 						exception_sql_state, exception_message),
-					'result', empty_array));
-		end;
-	$body$;
-
-create or replace function public.create_configuration_version(
-		branch_id int, 
-		in_release smallint, 
-		in_subrelease smallint, 
-		in_version smallint, 
-		in_build smallint)
-	returns text
-	language 'plpgsql'
-	as $body$
-		declare
-			code smallint;
-			exception_message text;
-			exception_sql_state text;
-			exception_detail text;
-			res record;
-		begin
-			begin
-				insert into public.configuration_versions 
-					(id, branch, release, subrelease, version, build, is_available, update_priority)
-					values (default, branch_id, in_release, in_subrelease, in_version, in_build, true, 0) 
-					returning * into res;
-			exception 
-				when unique_violation then 
-					get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate,
-						exception_detail = pg_exception_detail; 
-					code = 2217; -- УжеСуществует
-					return jsonb_pretty(jsonb_build_object(
-						'code', code, 
-						'details', jsonb_build_object(
-							'sql_state', exception_sql_state ,
-							'exception_message', exception_message ,
-							'exception_detail', exception_detail), 
-						'result', null));
-				when foreign_key_violation then    
-					get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate,
-						exception_detail = pg_exception_detail;
-					code = 2206; -- ВладелецНеСуществует
-					return jsonb_pretty(jsonb_build_object(
-					'code', code, 
-					'details', jsonb_build_object(
-						'sql_state', exception_sql_state ,
-						'exception_message', exception_message ,
-						'exception_detail', exception_detail), 
 					'result', null));
-			end;
+end;
+$body$;
 
-			code = 4301;
-			return jsonb_pretty(jsonb_build_object('code', code, 'details', null, 'result', row_to_json(res)));
-		exception 
-				when others then    
-					get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate, exception_detail = pg_exception_detail;
-					code = 2130; -- НеизвестнаяОшибкаСерверСУБД
+create or replace function public.update_configuration(
+	in_id integer,
+	in_internal_name varchar,
+	in_name varchar,
+	in_vendor varchar,
+	in_is_available boolean,
+	in_update_priority integer
+)
+returns text
+language plpgsql
+as $body$
+declare
+	exception_message text;
+	exception_sql_state text;
+	exception_detail text;
+	exists_flag boolean;
+	fk_exists boolean;
+	result record;
+begin
+	select exists(select 1 from public.configurations where id = in_id) into exists_flag;
+	if not exists_flag then
+		return jsonb_pretty(jsonb_build_object(
+		'code', 2204, 
+		'details', 'configuration is not found', 
+		'inner_error', null,
+		'result', null));
+	end if;
+	
+	fk_exists = true;
+	-- проверка: попытка удалить в savepoint, чтобы понять, есть ли внешние ссылки
+	begin
+	
+		delete from public.configurations where id = in_id;
+		-- удаление прошло — откатываем и разрешаем обновление
+		fk_exists = false;
+		raise exception 'FK_NOT_EXISTS';
+
+	exception
+		when foreign_key_violation then
+			-- есть ссылки — откат и возвращаем код использования
+			update public.configurations
+	 		set  is_available = in_is_available,
+		  		 update_priority = in_update_priority
+	 		where id = in_id returning * into result;
+
 			return jsonb_pretty(jsonb_build_object(
-				'code', code, 
-				'details', jsonb_build_object('sql_state', exception_sql_state ,'exception_message', exception_message ,'exception_detail', exception_detail), 
-				'result', null));
+				'code', 4302, 
+				'details', null, 
+				'inner_error', null,
+				'result', row_to_json(result)));	
+		When others then 
+			 get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate,
+				exception_detail = pg_exception_detail;
+			 if exception_message not LIKE '%FK_NOT_EXISTS%' then 
+			 	raise; 
+			 end if;	 
+	end;
+
+	update public.configurations
+	set internal_name = in_internal_name,
+		  name = in_name,
+		  vendor = in_vendor,
+		  is_available = in_is_available,
+		  update_priority = in_update_priority
+	 where id = in_id returning * into result;	
+ 
+	return jsonb_pretty(jsonb_build_object(
+	'code', 4300, 
+	'details', null, 
+	'inner_error', null,
+	'result', row_to_json(result)));
+			
+exception
+	when others then
+		get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate,
+			exception_detail = pg_exception_detail;
+		return jsonb_pretty(jsonb_build_object(
+			'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
+			'details', null,
+			'inner_error', format('sql_state = %s; exception_message = %s;', 
+			exception_sql_state, exception_message),
+			'result', null));
+end;
+$body$;
+
+create or replace function public.delete_configuration(in_id integer)
+returns text
+language plpgsql
+as $body$
+declare
+	exception_message text;
+	exception_sql_state text;
+	exception_detail text;
+begin
+	delete from public.configurations where id = in_id;
+	if not found then
+		return jsonb_pretty(jsonb_build_object(
+			'code', 2204, 
+			'details', 'configuration is not found', 
+			'inner_error', null,
+			'result', null));
+	end if;
+
+	return jsonb_pretty(jsonb_build_object(
+	'code', 4300, 
+	'details', null, 
+	'inner_error', null,
+	'result', jsonb_build_object('id', in_id, 'message', 'Configuration deleted')));
+
+exception
+	 when others then
+		get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate,
+			exception_detail = pg_exception_detail;
+		return jsonb_pretty(jsonb_build_object(
+			'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
+			'details', null,
+			'inner_error', format('sql_state = %s; exception_message = %s;', 
+			exception_sql_state, exception_message),
+			'result', null));
+end;
+$body$;
+
+create or replace function public.create_branch(
+	in_configuration integer,
+	in_name varchar,
+	in_is_available boolean default true
+)
+returns text
+language plpgsql
+as $body$
+declare
+	exception_message text;
+	exception_sql_state text;
+	exception_detail text;
+	result record;
+begin
+
+	insert into public.version_branches (configuration, name, is_available)
+	values (in_configuration, in_name, in_is_available)
+	returning * into result;
+
+	return jsonb_pretty(jsonb_build_object(
+		'code', 4300, 
+		'details', null, 
+		'inner_error', null,
+		'result', row_to_json(result)));
+
+exception
+	 when others then
+		get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate,
+			exception_detail = pg_exception_detail;
+		return jsonb_pretty(jsonb_build_object(
+			'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
+			'details', null,
+			'inner_error', format('sql_state = %s; exception_message = %s;', 
+			exception_sql_state, exception_message),
+			'result', null));
+end;
+$body$;
+
+create or replace function public.update_branch(
+	in_id integer,
+	in_id_configuration integer,
+	in_name varchar,
+	in_is_available boolean
+)
+returns text
+language plpgsql
+as $body$
+declare
+	code smallint;
+	exception_message text;
+	exception_sql_state text;
+	exception_detail text;
+	exists_flag boolean;
+	result record;
+begin
+	select exists(select 1 from public.version_branches where id = in_id) into exists_flag;
+	if not exists_flag then
+		return jsonb_pretty(jsonb_build_object(
+			'code', 2204, 
+			'details', 'branch is not found', 
+			'inner_error', null,
+			'result', null));    
+	end if;
+
+	begin 
+
+		delete from public.version_branches where id = in_id;
+		-- удаление прошло — откатываем и разрешаем обновление
+		raise exception 'FK_NOT_EXISTS';
+	
+	exception
+		when foreign_key_violation then
+			-- есть ссылки — откат и возвращаем код использования
+			update public.version_branches
+			set is_available = in_is_available
+			where id = in_id returning * into result;
+
+			return jsonb_pretty(jsonb_build_object(
+				'code', 4302, 
+				'details', null, 
+				'inner_error', null,
+				'result', row_to_json(result)));    
+		when others then 
+			get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate,
+				exception_detail = pg_exception_detail;
+			if exception_message not like '%FK_NOT_EXISTS%' then 
+				raise; 
+			end if;    
+	end;
+	
+	update public.version_branches
+	set name = in_name,
+		configuration = in_id_configuration,
+		is_available = in_is_available
+	where id = in_id returning * into result;    
+	
+	return jsonb_pretty(jsonb_build_object(
+		'code', 4300, 
+		'details', null, 
+		'inner_error', null,
+		'result', row_to_json(result)));
+			
+exception
+	when others then
+		get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate,
+			exception_detail = pg_exception_detail;
+		return jsonb_pretty(jsonb_build_object(
+			'code', 2130, -- неизвестнаяошибкасервесубд
+			'details', null,
+			'inner_error', format('sql_state = %s; exception_message = %s;', 
+			exception_sql_state, exception_message),
+			'result', null));
+end;
+$body$;
+
+create or replace function public.delete_branch(in_id integer, in_is_test boolean)
+returns text
+language plpgsql
+as $body$
+declare
+	code smallint;
+	exception_message text;
+	exception_sql_state text;
+	exception_detail text;
+begin
+	delete from public.version_branches where id = in_id;
+	if not found then
+		return jsonb_pretty(jsonb_build_object(
+			'code', 2204, 
+			'details', 'branch is not found', 
+			'inner_error', null,
+			'result', null));    
+	end if;
+
+	if in_is_test = true then 
+		raise exception 'TEST_FK_NOT_EXISTS';
+	End if;
+
+	return jsonb_pretty(jsonb_build_object(
+		'code', 4300, 
+		'details', null, 
+		'inner_error', null,
+		'result', jsonb_build_object('id', in_id, 'message', 'Configuration deleted')));
+
+exception
+	when others then
+		get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate,
+			exception_detail = pg_exception_detail;
+		 if  exception_sql_state ='23503' then
+		 	return jsonb_pretty(jsonb_build_object(
+					'code', 2208, 
+					'details', 'Cannot delete record: foreign key constraint violation', 
+					'inner_error', format('sql_state = %s; exception_message = %s;', 
+						exception_sql_state, exception_message),
+					'result', jsonb_build_object('id', in_id, 'message', 'configuration_version was not deleted')));
+		 
+		 elseif in_is_test = true and exception_message  LIKE '%TEST_FK_NOT_EXISTS%' then 
+			 	return jsonb_pretty(jsonb_build_object(
+					'code', 4300, 
+					'details', null, 
+					'inner_error', null,
+					'result', jsonb_build_object('id', in_id, 'message', 'configuration_version was not deleted')));
+		else 
+					return jsonb_pretty(jsonb_build_object(
+						'code', 2130, -- неизвестнаяошибкасервесубд
+						'details', null,
+						'inner_error', format('sql_state = %s; exception_message = %s;', 
+						exception_sql_state, exception_message),
+						'result', null));
+
+		end if;	 
+end;
+$body$;
+
+create or replace function public.update_configuration_version(
+	in_id integer,
+	in_version_str varchar,
+	in_update_priority   integer,
+	in_is_available boolean
+)
+returns text
+language plpgsql
+as $body$
+declare
+	exception_message text;
+	exception_sql_state text;
+	exception_detail text;
+	l_release smallint;
+	l_subrelease smallint;
+	l_version smallint;
+	l_build smallint;
+	version_parts varchar[];
+	fk_exists boolean;
+	result record;
+	
+begin
+	
+	perform 1 from public.configuration_versions where id = in_id;
+	if not found then
+		return jsonb_pretty(jsonb_build_object(
+		'code', 2204, 
+		'details', 'configuration_version is not found', 
+		'inner_error', null,
+		'result', null));
+	end if;
+
+	
+	perform 1 
+	from latest_versions_of_configurations as lv 
+	where lv.version = in_id;
+
+	if found then 
+		if in_is_available = false then 
+			return jsonb_pretty(jsonb_build_object(
+				'code', 2200, 
+				'details', 'An unavailable version cannot be the current one.', 
+				'inner_error', null,
+				'result', null));    
+		end if;
+	end if;
+	
+	fk_exists = true;
+	-- проверка: попытка удалить в savepoint, чтобы понять, есть ли внешние ссылки
+	begin
+	
+		delete from public.configuration_versions where id = in_id;
+		-- удаление прошло — откатываем и разрешаем обновление
+		fk_exists = false;
+		raise exception 'FK_NOT_EXISTS';
+
+	exception
+		when foreign_key_violation then
+			-- есть ссылки — откат и возвращаем код использования
+			update public.configuration_versions
+	 		set  is_available = in_is_available,
+		  		 update_priority = in_update_priority
+	 		where id = in_id returning * into result;
+
+			return jsonb_pretty(jsonb_build_object(
+				'code', 4302, 
+				'details', null, 
+				'inner_error', null,
+				'result', row_to_json(result)));	
+		When others then 
+			 get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate,
+				exception_detail = pg_exception_detail;
+			 if exception_message not LIKE '%FK_NOT_EXISTS%' then 
+			 	raise; 
+			 end if;	 
+	end;
+
+		version_parts := string_to_array(in_version_str, '.');
+
+		if array_length(version_parts, 1) <> 4 then
+			return jsonb_pretty(jsonb_build_object(
+				'code', 2200, 
+				'details', 'invalid version format, expected n.n.n.n', 
+				'inner_error', null,
+				'result', null));    
+		end if;
+
+		begin
+			l_release := version_parts[1]::smallint;
+			l_subrelease := version_parts[2]::smallint;
+			l_version := version_parts[3]::smallint;
+			l_build := version_parts[4]::smallint;
+		exception
+			when others then
+						return jsonb_pretty(jsonb_build_object(
+				'code', 2200, 
+				'details', 'version format contains non-numeric parts', 
+				'inner_error', null,
+				'result', null));    
 		end;
-	$body$;
+
+	update public.configuration_versions
+	set release    = l_release,
+		  subrelease = l_subrelease,
+		  version    = l_version,
+			build      = l_build,
+			representation  = in_version_str,
+		  is_available    = in_is_available,
+		  update_priority = in_update_priority
+	 where id = in_id returning * into result;	
+ 
+	return jsonb_pretty(jsonb_build_object(
+	'code', 4300, 
+	'details', null, 
+	'inner_error', null,
+	'result', row_to_json(result)));
+			
+exception
+	when others then
+		get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate,
+			exception_detail = pg_exception_detail;
+		return jsonb_pretty(jsonb_build_object(
+			'code', 2130, -- НеизвестнаяОшибкаСерверСУБД
+			'details', null,
+			'inner_error', format('sql_state = %s; exception_message = %s;', 
+			exception_sql_state, exception_message),
+			'result', null));
+end;
+$body$;
 
 create or replace function public.get_latest_configuration_version(
-		configuration_id int)
-	returns text
-	language 'plpgsql'
-	as $body$
-		declare
-			code smallint;
-			exception_message text;
-			exception_sql_state text;
-			exception_detail text;
-			result record;
-		begin
-			select
-				ver.id as version_id,
-				ver.branch as branch_id,
-				ver.release as release,
-				ver.subrelease as subrelease,
-				ver.version as version,
-				ver.build as build
-			into result
-			from public.latest_versions_of_configurations as lv 
-				inner join public.configuration_versions as ver on ver.id = lv.version
-			where lv.configuration = configuration_id;
+	configuration_id integer)
+		returns text
+		language 'plpgsql'
+AS $BODY$
+				declare
+					code smallint;
+					exception_message text;
+					exception_sql_state text;
+					exception_detail text;
+					result record;
+				begin
+					select
+						ver.id as version_id,
+						ver.branch as branch_id,
+						ver.release as release,
+						ver.subrelease as subrelease,
+						ver.version as version,
+						ver.build as build,
+						ver.representation
+					into result
+					from public.latest_versions_of_configurations as lv 
+						inner join public.configuration_versions as ver on ver.id = lv.version
+					where lv.configuration = configuration_id;
 
-			if not found then
-				code = 2204; -- НеНайденоОшибка
-				return jsonb_pretty(jsonb_build_object('code', code, 'details', null, 'result', null));
-			end if;
+					if not found then
+						code = 2204; -- НеНайденоОшибка
+						return jsonb_pretty(jsonb_build_object('code', code, 'details', null, 'result', null));
+					end if;
 
-			code = 4300;
-			return jsonb_pretty(jsonb_build_object('code', code, 'details', null, 'result', row_to_json(result)));
-		exception 
-			when others then    
-				get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate,
-					exception_detail = pg_exception_detail;
-				code = 2130; -- НеизвестнаяОшибкаСерверСУБД
-				return jsonb_pretty(jsonb_build_object(
-					'code', code, 
-					'details', jsonb_build_object(
-						'sql_state', exception_sql_state ,
-						'exception_message', exception_message ,
-						'exception_detail', exception_detail), 
-					'result', null));
-		end;
-	$body$;
+					code = 4300;
+					return jsonb_pretty(jsonb_build_object('code', code, 'details', null, 'result', row_to_json(result)));
+				exception 
+					when others then    
+						get stacked diagnostics exception_message = message_text, exception_sql_state = returned_sqlstate,
+							exception_detail = pg_exception_detail;
+						code = 2130; -- НеизвестнаяОшибкаСерверСУБД
+						return jsonb_pretty(jsonb_build_object(
+							'code', code, 
+							'details', jsonb_build_object(
+								'sql_state', exception_sql_state ,
+								'exception_message', exception_message ,
+								'exception_detail', exception_detail), 
+							'result', null));
+				end;
+			
+$BODY$;
 
 create or replace function public.get_task_history(
 		start_date timestamp, 
@@ -2216,7 +2830,7 @@ create or replace function public.get_task_history(
 		database_server varchar,
 		error_code int,
 		site_id int,
-		configuration_version text
+		configuration_version varchar
 	)
 	language 'plpgsql'
 	as $body$
@@ -2234,7 +2848,7 @@ create or replace function public.get_task_history(
 				srv_db.name as database_server,
 				coalesce(err.error_code, 0) as error_code,
 				coalesce(subs.site_id, 0) as site_id,
-				concat(ver.release, '.', ver.subrelease, '.', ver.version, '.', ver.build) as configuration_version
+				representation as configuration_version
 			from
 				public.tasks as tasks
 				inner join public.servers as srv_ag 
@@ -2268,10 +2882,11 @@ create or replace function public.set_latest_configuration_version(
 			exception_sql_state text;
 			exception_detail text;
 			result record;
-			nothing record;
+			configuration_version record;
 		begin
-			select 1
-			into nothing
+			
+			select ver.id, ver.is_available
+			into configuration_version
 			from 
 				public.configuration_versions as ver
 				inner join public.version_branches as br
@@ -2286,6 +2901,14 @@ create or replace function public.set_latest_configuration_version(
 				return jsonb_pretty(jsonb_build_object(
 					'code', code, 
 					'details', 'Configuration or version not found or version does not belong to specified configuration', 
+					'result', null));
+			end if;
+
+			if configuration_version.is_available = false then 
+				code = 2200; -- НеКорректныйЗапрос
+				return jsonb_pretty(jsonb_build_object(
+					'code', code, 
+					'details', 'An unavailable version cannot be the current one.', 
 					'result', null));
 			end if;
 
