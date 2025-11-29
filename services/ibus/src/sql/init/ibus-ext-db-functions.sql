@@ -636,21 +636,19 @@ create or replace function public.agent_heartbeat(
 
 create or replace function public.update_task_state(
 		task_id integer,
-		event_timestamp timestamp without time zone,
-		in_event_type character varying,
+		event_timestamp timestamp,
+		in_event_type varchar(100),
 		in_description text,
-		in_current_version character varying default null::character varying,
-		in_target_version character varying default null::character varying,
-		number_of_stages_planned integer default null::integer,
-		stage_id uuid default null::uuid,
-		step_id uuid default null::uuid,
-		in_error_code integer default null::integer,
-		in_error_description text default null::text
+		in_current_version varchar(19) = null, 
+		in_target_version varchar(19) = null,
+		number_of_stages_planned integer = null,
+		stage_id uuid = null, 
+		step_id uuid = null,
+		in_error_code integer = null,
+		in_error_description text = null)
 )
 returns text
 language 'plpgsql'
-cost 100
-volatile parallel unsafe
 as $body$
 declare
 		exception_message text;
@@ -1837,10 +1835,10 @@ create or replace function public.unsubscribe_by_site_id(
 	$body$;
 
 create or replace function public.get_task(
-	in_agent_host character varying,
-	in_agent_token character varying)
-		RETURNS text
-		LANGUAGE 'plpgsql'
+		in_agent_host varchar(100), 
+		in_agent_token varchar)
+	returns text
+	language 'plpgsql'
 as $body$
 				declare
 					exception_message text;
